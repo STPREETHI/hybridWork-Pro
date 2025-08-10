@@ -26,7 +26,8 @@ export default function WorkerRequests() {
 
   // Fetch user's WFH requests
   const { data: requests = [], isLoading } = useQuery({
-    queryKey: ['/api/wfh-requests', { userId: user?.id }],
+    queryKey: ['/api/wfh-requests'],
+    enabled: !!user?.id,
   });
 
   // Create WFH request mutation
@@ -96,7 +97,7 @@ export default function WorkerRequests() {
               </div>
               <Button onClick={() => setShowForm(!showForm)} className="bg-accent-600 hover:bg-accent-700">
                 <Plus className="w-4 h-4 mr-2" />
-                New Request
+                {showForm ? 'Cancel' : 'New Request'}
               </Button>
             </div>
 
