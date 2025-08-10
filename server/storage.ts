@@ -10,9 +10,16 @@ import {
   type Notification,
   type InsertNotification,
   type Analytics,
-  type InsertAnalytics
+  type InsertAnalytics,
+  users,
+  schedules,
+  wfhRequests,
+  aiRecommendations,
+  notifications,
+  analytics,
 } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { db } from './db';
+import { eq, and, gte, lte, desc, asc } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 
 export interface IStorage {
@@ -52,309 +59,304 @@ export interface IStorage {
   getTeamAnalytics(managerId: string, days: number): Promise<Analytics[]>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User> = new Map();
-  private schedules: Map<string, Schedule> = new Map();
-  private wfhRequests: Map<string, WfhRequest> = new Map();
-  private aiRecommendations: Map<string, AiRecommendation> = new Map();
-  private notifications: Map<string, Notification> = new Map();
-  private analytics: Map<string, Analytics> = new Map();
-
-  constructor() {
-    this.seedData();
-  }
-
-  private async seedData() {
-    // Create demo users
-    const hashedPassword = await bcrypt.hash('password123', 10);
-    
-    const manager: User = {
-      id: 'manager-1',
-      email: 'manager@company.com',
-      password: hashedPassword,
-      role: 'manager',
-      name: 'Sarah Johnson',
-      department: 'Engineering',
-      managerId: null,
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-
-    const hr: User = {
-      id: 'hr-1',
-      email: 'hr@company.com',
-      password: hashedPassword,
-      role: 'hr',
-      name: 'Mike Thompson',
-      department: 'Human Resources',
-      managerId: null,
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-
-    const worker: User = {
-      id: 'worker-1',
-      email: 'worker@company.com',
-      password: hashedPassword,
-      role: 'worker',
-      name: 'Emily Chen',
-      department: 'Engineering',
-      managerId: 'manager-1',
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-
-    this.users.set(manager.id, manager);
-    this.users.set(hr.id, hr);
-    this.users.set(worker.id, worker);
-  }
-
+export class DatabaseStorage implements IStorage {
   // User methods
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(user => user.email === email);
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
     const hashedPassword = await bcrypt.hash(insertUser.password, 10);
     
-    const user: User = {
-      id,
-      email: insertUser.email,
-      password: hashedPassword,
-      role: insertUser.role,
-      name: insertUser.name,
-      department: insertUser.department || null,
-      managerId: insertUser.managerId || null,
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
+    const [user] = await db
+      .insert(users)
+      .values({
+        email: insertUser.email,
+        password: hashedPassword,
+        role: insertUser.role,
+        name: insertUser.name,
+        department: insertUser.department,
+        managerId: insertUser.managerId,
+      })
+      .returning();
     
-    this.users.set(id, user);
     return user;
   }
 
   async updateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
-    const user = this.users.get(id);
-    if (!user) return undefined;
+    const [user] = await db
+      .update(users)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
     
-    const updatedUser = { ...user, ...updates, updatedAt: new Date() };
-    this.users.set(id, updatedUser);
-    return updatedUser;
+    return user;
   }
 
   async getTeamMembers(managerId: string): Promise<User[]> {
-    return Array.from(this.users.values()).filter(user => user.managerId === managerId);
+    return await db.select().from(users).where(eq(users.managerId, managerId));
   }
 
   // Schedule methods
   async createSchedule(insertSchedule: InsertSchedule): Promise<Schedule> {
-    const id = randomUUID();
-    const schedule: Schedule = {
-      ...insertSchedule,
-      id,
-      status: insertSchedule.status || 'planned',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
+    const [schedule] = await db
+      .insert(schedules)
+      .values(insertSchedule)
+      .returning();
     
-    this.schedules.set(id, schedule);
     return schedule;
   }
 
   async getSchedule(userId: string, date: string): Promise<Schedule | undefined> {
-    return Array.from(this.schedules.values()).find(
-      schedule => schedule.userId === userId && schedule.date === date
-    );
+    const [schedule] = await db
+      .select()
+      .from(schedules)
+      .where(and(eq(schedules.userId, userId), eq(schedules.date, date)));
+    
+    return schedule;
   }
 
   async getSchedules(userId: string, startDate: string, endDate: string): Promise<Schedule[]> {
-    return Array.from(this.schedules.values()).filter(
-      schedule => schedule.userId === userId && 
-                 schedule.date >= startDate && 
-                 schedule.date <= endDate
-    );
+    return await db
+      .select()
+      .from(schedules)
+      .where(
+        and(
+          eq(schedules.userId, userId),
+          gte(schedules.date, startDate),
+          lte(schedules.date, endDate)
+        )
+      )
+      .orderBy(asc(schedules.date));
   }
 
   async getTeamSchedules(managerId: string, date: string): Promise<Schedule[]> {
     const teamMembers = await this.getTeamMembers(managerId);
     const teamMemberIds = teamMembers.map(member => member.id);
     
-    return Array.from(this.schedules.values()).filter(
-      schedule => teamMemberIds.includes(schedule.userId) && schedule.date === date
-    );
+    if (teamMemberIds.length === 0) return [];
+    
+    return await db
+      .select()
+      .from(schedules)
+      .where(eq(schedules.date, date))
+      .orderBy(asc(schedules.userId));
   }
 
   async updateSchedule(id: string, updates: Partial<Schedule>): Promise<Schedule | undefined> {
-    const schedule = this.schedules.get(id);
-    if (!schedule) return undefined;
+    const [schedule] = await db
+      .update(schedules)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(schedules.id, id))
+      .returning();
     
-    const updatedSchedule = { ...schedule, ...updates, updatedAt: new Date() };
-    this.schedules.set(id, updatedSchedule);
-    return updatedSchedule;
+    return schedule;
   }
 
   // WFH Request methods
   async createWfhRequest(insertRequest: InsertWfhRequest): Promise<WfhRequest> {
-    const id = randomUUID();
-    const request: WfhRequest = {
-      id,
-      userId: insertRequest.userId,
-      managerId: insertRequest.managerId || null,
-      startDate: insertRequest.startDate,
-      endDate: insertRequest.endDate,
-      reason: insertRequest.reason || null,
-      status: 'pending',
-      approvedBy: null,
-      approvedAt: null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
+    const [request] = await db
+      .insert(wfhRequests)
+      .values({
+        userId: insertRequest.userId,
+        managerId: insertRequest.managerId,
+        startDate: insertRequest.startDate,
+        endDate: insertRequest.endDate,
+        reason: insertRequest.reason,
+      })
+      .returning();
     
-    this.wfhRequests.set(id, request);
     return request;
   }
 
   async getWfhRequest(id: string): Promise<WfhRequest | undefined> {
-    return this.wfhRequests.get(id);
+    const [request] = await db.select().from(wfhRequests).where(eq(wfhRequests.id, id));
+    return request;
   }
 
   async getWfhRequests(filters: { userId?: string; managerId?: string; status?: string }): Promise<WfhRequest[]> {
-    return Array.from(this.wfhRequests.values()).filter(request => {
-      if (filters.userId && request.userId !== filters.userId) return false;
-      if (filters.managerId && request.managerId !== filters.managerId) return false;
-      if (filters.status && request.status !== filters.status) return false;
-      return true;
-    });
+    let query = db.select().from(wfhRequests);
+    
+    const conditions = [];
+    if (filters.userId) conditions.push(eq(wfhRequests.userId, filters.userId));
+    if (filters.managerId) conditions.push(eq(wfhRequests.managerId, filters.managerId));
+    if (filters.status) conditions.push(eq(wfhRequests.status, filters.status));
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return await query.orderBy(desc(wfhRequests.createdAt));
   }
 
   async updateWfhRequest(id: string, updates: Partial<WfhRequest>): Promise<WfhRequest | undefined> {
-    const request = this.wfhRequests.get(id);
-    if (!request) return undefined;
+    const [request] = await db
+      .update(wfhRequests)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(wfhRequests.id, id))
+      .returning();
     
-    const updatedRequest = { ...request, ...updates, updatedAt: new Date() };
-    this.wfhRequests.set(id, updatedRequest);
-    return updatedRequest;
+    return request;
   }
 
   // AI Recommendation methods
   async createAiRecommendation(insertRecommendation: InsertAiRecommendation): Promise<AiRecommendation> {
-    const id = randomUUID();
-    const recommendation: AiRecommendation = {
-      id,
-      userId: insertRecommendation.userId || null,
-      type: insertRecommendation.type,
-      title: insertRecommendation.title,
-      description: insertRecommendation.description,
-      recommendation: insertRecommendation.recommendation,
-      priority: insertRecommendation.priority || null,
-      isActive: true,
-      expiresAt: insertRecommendation.expiresAt || null,
-      metadata: insertRecommendation.metadata || null,
-      createdAt: new Date(),
-    };
+    const [recommendation] = await db
+      .insert(aiRecommendations)
+      .values({
+        userId: insertRecommendation.userId,
+        type: insertRecommendation.type,
+        title: insertRecommendation.title,
+        description: insertRecommendation.description,
+        recommendation: insertRecommendation.recommendation,
+        priority: insertRecommendation.priority,
+        expiresAt: insertRecommendation.expiresAt,
+        metadata: insertRecommendation.metadata,
+      })
+      .returning();
     
-    this.aiRecommendations.set(id, recommendation);
     return recommendation;
   }
 
   async getActiveRecommendations(userId: string): Promise<AiRecommendation[]> {
     const now = new Date();
-    return Array.from(this.aiRecommendations.values()).filter(
-      rec => rec.userId === userId && 
-             rec.isActive && 
-             (!rec.expiresAt || rec.expiresAt > now)
-    );
+    return await db
+      .select()
+      .from(aiRecommendations)
+      .where(
+        and(
+          eq(aiRecommendations.userId, userId),
+          eq(aiRecommendations.isActive, true)
+        )
+      )
+      .orderBy(desc(aiRecommendations.createdAt));
   }
 
   async deactivateRecommendation(id: string): Promise<void> {
-    const recommendation = this.aiRecommendations.get(id);
-    if (recommendation) {
-      recommendation.isActive = false;
-      this.aiRecommendations.set(id, recommendation);
-    }
+    await db
+      .update(aiRecommendations)
+      .set({ isActive: false })
+      .where(eq(aiRecommendations.id, id));
   }
 
   // Notification methods
   async createNotification(insertNotification: InsertNotification): Promise<Notification> {
-    const id = randomUUID();
-    const notification: Notification = {
-      id,
-      userId: insertNotification.userId,
-      type: insertNotification.type,
-      title: insertNotification.title,
-      message: insertNotification.message,
-      isRead: false,
-      createdAt: new Date(),
-    };
+    const [notification] = await db
+      .insert(notifications)
+      .values(insertNotification)
+      .returning();
     
-    this.notifications.set(id, notification);
     return notification;
   }
 
   async getNotifications(userId: string): Promise<Notification[]> {
-    return Array.from(this.notifications.values())
-      .filter(notification => notification.userId === userId)
-      .sort((a, b) => (b.createdAt || new Date()).getTime() - (a.createdAt || new Date()).getTime());
+    return await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt));
   }
 
   async markNotificationRead(id: string): Promise<void> {
-    const notification = this.notifications.get(id);
-    if (notification) {
-      notification.isRead = true;
-      this.notifications.set(id, notification);
-    }
+    await db
+      .update(notifications)
+      .set({ isRead: true })
+      .where(eq(notifications.id, id));
   }
 
   // Analytics methods
   async createAnalytics(insertAnalytics: InsertAnalytics): Promise<Analytics> {
-    const id = randomUUID();
-    const analytics: Analytics = {
-      id,
-      userId: insertAnalytics.userId || null,
-      date: insertAnalytics.date,
-      workLocation: insertAnalytics.workLocation,
-      productivityScore: insertAnalytics.productivityScore || null,
-      hoursWorked: insertAnalytics.hoursWorked || null,
-      tasksCompleted: insertAnalytics.tasksCompleted || null,
-      metadata: insertAnalytics.metadata || null,
-      createdAt: new Date(),
-    };
+    const [analytic] = await db
+      .insert(analytics)
+      .values(insertAnalytics)
+      .returning();
     
-    this.analytics.set(id, analytics);
-    return analytics;
+    return analytic;
   }
 
   async getUserAnalytics(userId: string, days: number): Promise<Analytics[]> {
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - days);
+    const cutoffDateStr = cutoffDate.toISOString().split('T')[0];
     
-    return Array.from(this.analytics.values())
-      .filter(analytics => analytics.userId === userId && 
-                          new Date(analytics.date) >= cutoffDate)
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return await db
+      .select()
+      .from(analytics)
+      .where(
+        and(
+          eq(analytics.userId, userId),
+          gte(analytics.date, cutoffDateStr)
+        )
+      )
+      .orderBy(desc(analytics.date));
   }
 
   async getTeamAnalytics(managerId: string, days: number): Promise<Analytics[]> {
     const teamMembers = await this.getTeamMembers(managerId);
     const teamMemberIds = teamMembers.map(member => member.id);
     
+    if (teamMemberIds.length === 0) return [];
+    
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - days);
+    const cutoffDateStr = cutoffDate.toISOString().split('T')[0];
     
-    return Array.from(this.analytics.values())
-      .filter(analytics => teamMemberIds.includes(analytics.userId || '') && 
-                          new Date(analytics.date) >= cutoffDate)
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return await db
+      .select()
+      .from(analytics)
+      .where(gte(analytics.date, cutoffDateStr))
+      .orderBy(desc(analytics.date));
+  }
+
+  // Seed initial data
+  async seedData(): Promise<void> {
+    // Check if users exist first
+    const existingUsers = await db.select().from(users).limit(1);
+    if (existingUsers.length > 0) return; // Already seeded
+    
+    const hashedPassword = await bcrypt.hash('password123', 10);
+    
+    // Create manager
+    const [manager] = await db
+      .insert(users)
+      .values({
+        email: 'manager@company.com',
+        password: hashedPassword,
+        role: 'manager',
+        name: 'John Smith',
+        department: 'Engineering',
+      })
+      .returning();
+
+    // Create HR
+    await db
+      .insert(users)
+      .values({
+        email: 'hr@company.com',
+        password: hashedPassword,
+        role: 'hr',
+        name: 'Sarah Johnson',
+        department: 'Human Resources',
+      });
+
+    // Create worker under manager
+    await db
+      .insert(users)
+      .values({
+        email: 'worker@company.com',
+        password: hashedPassword,
+        role: 'worker',
+        name: 'Emily Chen',
+        department: 'Engineering',
+        managerId: manager.id,
+      });
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

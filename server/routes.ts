@@ -9,6 +9,8 @@ import { AIRecommendationService } from "./services/ai-recommendations";
 import { WeatherService } from "./services/weather";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Seed demo users if not exist
+  await (storage as any).seedData();
   const aiService = new AIRecommendationService();
   const weatherService = new WeatherService();
 

@@ -10,7 +10,7 @@ export const users = pgTable("users", {
   role: text("role").notNull(), // 'manager', 'hr', 'worker'
   name: text("name").notNull(),
   department: text("department"),
-  managerId: varchar("manager_id").references(() => users.id),
+  managerId: varchar("manager_id"),
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -28,13 +28,13 @@ export const schedules = pgTable("schedules", {
 
 export const wfhRequests = pgTable("wfh_requests", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id),
-  managerId: varchar("manager_id").references(() => users.id),
+  userId: varchar("user_id").notNull(),
+  managerId: varchar("manager_id"),
   startDate: text("start_date").notNull(),
   endDate: text("end_date").notNull(),
   reason: text("reason"),
   status: text("status").default('pending'), // 'pending', 'approved', 'denied'
-  approvedBy: varchar("approved_by").references(() => users.id),
+  approvedBy: varchar("approved_by"),
   approvedAt: timestamp("approved_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
