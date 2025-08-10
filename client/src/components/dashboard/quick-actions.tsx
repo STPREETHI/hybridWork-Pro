@@ -1,16 +1,22 @@
 import { Home, MapPin, CalendarX } from 'lucide-react';
+import { useLocation } from 'wouter';
 
 export const QuickActions = () => {
+  const [, setLocation] = useLocation();
+
   const handleWFHRequest = () => {
     console.log('WFH request clicked');
+    setLocation('/worker/requests');
   };
 
   const handleOfficeBooking = () => {
     console.log('Office booking clicked');
+    setLocation('/worker/schedule');
   };
 
   const handleLeaveRequest = () => {
     console.log('Leave request clicked');
+    setLocation('/worker/requests');
   };
 
   return (
