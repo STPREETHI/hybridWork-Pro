@@ -1,0 +1,41 @@
+const jwt = require('jsonwebtoken');
+
+const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret-key';
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '24h';
+
+const generateToken = (userId, role) => {
+  return jwt.sign(
+    { 
+      userId: userId.toString(),
+      role 
+    },
+    JWT_SECRET,
+    { 
+      expiresIn: JWT_EXPIRES_IN,
+      issuer: 'hybridwork-pro',
+      audience: 'hybridwork-users'
+    }
+  );
+};
+
+const verifyToken = (token) => {
+  try {
+    return jwt.verify(token, JWT_SECRET);
+  } catch (error) {
+    throw new Error('Invalid token');
+  }
+};
+
+const decodeToken = (token) => {
+  try {
+    return jwt.decode(token);
+  } catch (error) {
+    return null;
+  }
+};
+
+module.exports = {
+  generateToken,
+  verifyToken,
+  decodeToken
+};
