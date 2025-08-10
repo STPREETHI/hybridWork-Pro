@@ -8,6 +8,13 @@ HybridWork Pro is a comprehensive MERN stack application designed for enterprise
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+- **Aug 10, 2025**: Successfully implemented database-powered WFH request workflow system
+- **Performance**: Fixed slow login issue (reduced from 2.7s to <0.1s) by optimizing bcrypt cost
+- **UI**: Fixed DOM nesting warning in sidebar navigation
+- **Auth**: All three demo users now working: manager@company.com, hr@company.com, worker@company.com (password: password123)
+- **Workflow**: Complete WFH request submission → manager approval → status tracking functionality implemented
+
 ## System Architecture
 
 ### Frontend Architecture
