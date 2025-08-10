@@ -80,16 +80,17 @@ export const Sidebar = ({ role }: SidebarProps) => {
             
             return (
               <li key={item.href}>
-                <Link href={item.href}>
-                  <a className={cn(
+                <Link 
+                  href={item.href}
+                  className={cn(
                     "flex items-center px-4 py-3 rounded-xl font-medium transition-all",
                     isActive
                       ? activeColor
                       : "text-neutral-600 hover:text-neutral-700 hover:bg-neutral-50"
-                  )}>
-                    <Icon className="w-5 h-5 mr-3" />
-                    {item.label}
-                  </a>
+                  )}
+                >
+                  <Icon className="w-5 h-5 mr-3" />
+                  {item.label}
                 </Link>
               </li>
             );

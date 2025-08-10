@@ -72,7 +72,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const hashedPassword = await bcrypt.hash(insertUser.password, 10);
+    const hashedPassword = await bcrypt.hash(insertUser.password, 6);
     
     const [user] = await db
       .insert(users)
@@ -320,7 +320,7 @@ export class DatabaseStorage implements IStorage {
     const existingUsers = await db.select().from(users).limit(1);
     if (existingUsers.length > 0) return; // Already seeded
     
-    const hashedPassword = await bcrypt.hash('password123', 10);
+    const hashedPassword = await bcrypt.hash('password123', 6);
     
     // Create manager
     const [manager] = await db
