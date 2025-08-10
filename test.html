@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test</title>
+</head>
+<body>
+    <h1>Test Page - Server Working!</h1>
+    <p>If you can see this, the server is running correctly.</p>
+    <script>
+        fetch('/api/health')
+            .then(r => r.text())
+            .then(data => {
+                document.body.innerHTML += '<p>API Response received!</p>';
+            })
+            .catch(e => {
+                document.body.innerHTML += '<p>API Error: ' + e.message + '</p>';
+            });
+    </script>
+</body>
+</html>

@@ -126,9 +126,13 @@ export class MemStorage implements IStorage {
     const hashedPassword = await bcrypt.hash(insertUser.password, 10);
     
     const user: User = {
-      ...insertUser,
       id,
+      email: insertUser.email,
       password: hashedPassword,
+      role: insertUser.role,
+      name: insertUser.name,
+      department: insertUser.department || null,
+      managerId: insertUser.managerId || null,
       isActive: true,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -202,8 +206,12 @@ export class MemStorage implements IStorage {
   async createWfhRequest(insertRequest: InsertWfhRequest): Promise<WfhRequest> {
     const id = randomUUID();
     const request: WfhRequest = {
-      ...insertRequest,
       id,
+      userId: insertRequest.userId,
+      managerId: insertRequest.managerId || null,
+      startDate: insertRequest.startDate,
+      endDate: insertRequest.endDate,
+      reason: insertRequest.reason || null,
       status: 'pending',
       approvedBy: null,
       approvedAt: null,
@@ -241,9 +249,16 @@ export class MemStorage implements IStorage {
   async createAiRecommendation(insertRecommendation: InsertAiRecommendation): Promise<AiRecommendation> {
     const id = randomUUID();
     const recommendation: AiRecommendation = {
-      ...insertRecommendation,
       id,
+      userId: insertRecommendation.userId || null,
+      type: insertRecommendation.type,
+      title: insertRecommendation.title,
+      description: insertRecommendation.description,
+      recommendation: insertRecommendation.recommendation,
+      priority: insertRecommendation.priority || null,
       isActive: true,
+      expiresAt: insertRecommendation.expiresAt || null,
+      metadata: insertRecommendation.metadata || null,
       createdAt: new Date(),
     };
     
@@ -272,8 +287,11 @@ export class MemStorage implements IStorage {
   async createNotification(insertNotification: InsertNotification): Promise<Notification> {
     const id = randomUUID();
     const notification: Notification = {
-      ...insertNotification,
       id,
+      userId: insertNotification.userId,
+      type: insertNotification.type,
+      title: insertNotification.title,
+      message: insertNotification.message,
       isRead: false,
       createdAt: new Date(),
     };
@@ -285,7 +303,7 @@ export class MemStorage implements IStorage {
   async getNotifications(userId: string): Promise<Notification[]> {
     return Array.from(this.notifications.values())
       .filter(notification => notification.userId === userId)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+      .sort((a, b) => (b.createdAt || new Date()).getTime() - (a.createdAt || new Date()).getTime());
   }
 
   async markNotificationRead(id: string): Promise<void> {
@@ -300,8 +318,14 @@ export class MemStorage implements IStorage {
   async createAnalytics(insertAnalytics: InsertAnalytics): Promise<Analytics> {
     const id = randomUUID();
     const analytics: Analytics = {
-      ...insertAnalytics,
       id,
+      userId: insertAnalytics.userId || null,
+      date: insertAnalytics.date,
+      workLocation: insertAnalytics.workLocation,
+      productivityScore: insertAnalytics.productivityScore || null,
+      hoursWorked: insertAnalytics.hoursWorked || null,
+      tasksCompleted: insertAnalytics.tasksCompleted || null,
+      metadata: insertAnalytics.metadata || null,
       createdAt: new Date(),
     };
     
