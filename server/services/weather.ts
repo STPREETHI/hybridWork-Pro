@@ -1,3 +1,5 @@
+import axios from 'axios';
+
 interface WeatherData {
   temperature: number;
   description: string;
@@ -6,76 +8,120 @@ interface WeatherData {
   windSpeed: number;
 }
 
+// City coordinates for Open Meteo API
+const CITY_COORDINATES: { [key: string]: { lat: number; lon: number } } = {
+  'london': { lat: 51.5074, lon: -0.1278 },
+  'new york': { lat: 40.7128, lon: -74.0060 },
+  'paris': { lat: 48.8566, lon: 2.3522 },
+  'tokyo': { lat: 35.6762, lon: 139.6503 },
+  'sydney': { lat: -33.8688, lon: 151.2093 },
+  'berlin': { lat: 52.5200, lon: 13.4050 },
+  'toronto': { lat: 43.6532, lon: -79.3832 },
+  'mumbai': { lat: 19.0760, lon: 72.8777 },
+  'dublin': { lat: 53.3498, lon: -6.2603 },
+  'default': { lat: 51.5074, lon: -0.1278 } // London as default
+};
+
 export class WeatherService {
-  // Generate realistic weather data without requiring external API
+  private baseUrl = 'https://api.open-meteo.com/v1/forecast';
+
+  private getCoordinates(city: string): { lat: number; lon: number } {
+    const cityKey = city.toLowerCase();
+    return CITY_COORDINATES[cityKey] || CITY_COORDINATES['default'];
+  }
+
+  private mapWeatherCode(code: number): { condition: string; description: string } {
+    // WMO Weather interpretation codes
+    if (code === 0) return { condition: 'clear', description: 'clear sky' };
+    if (code <= 3) return { condition: 'clouds', description: 'partly cloudy' };
+    if (code <= 48) return { condition: 'fog', description: 'foggy' };
+    if (code <= 57) return { condition: 'drizzle', description: 'light drizzle' };
+    if (code <= 67) return { condition: 'rain', description: 'light rain' };
+    if (code <= 77) return { condition: 'snow', description: 'light snow' };
+    if (code <= 82) return { condition: 'rain', description: 'heavy rain' };
+    if (code <= 86) return { condition: 'snow', description: 'heavy snow' };
+    if (code <= 99) return { condition: 'thunderstorm', description: 'thunderstorm' };
+    return { condition: 'clear', description: 'clear sky' };
+  }
+
   async getCurrentWeather(city: string = 'London'): Promise<WeatherData> {
-    // Create realistic weather patterns based on current date and location
+    try {
+      const { lat, lon } = this.getCoordinates(city);
+      
+      const response = await axios.get(this.baseUrl, {
+        params: {
+          latitude: lat,
+          longitude: lon,
+          current: 'temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code',
+          timezone: 'auto'
+        }
+      });
+
+      const current = response.data.current;
+      const { condition, description } = this.mapWeatherCode(current.weather_code);
+
+      return {
+        temperature: Math.round(current.temperature_2m),
+        condition,
+        description,
+        humidity: Math.round(current.relative_humidity_2m),
+        windSpeed: Math.round(current.wind_speed_10m),
+      };
+    } catch (error) {
+      console.error('Weather API error:', error);
+      // Fallback to demo data if API fails
+      return this.getFallbackWeather(city);
+    }
+  }
+
+  private getFallbackWeather(city: string): WeatherData {
     const date = new Date();
     const dayOfYear = Math.floor((date.getTime() - new Date(date.getFullYear(), 0, 0).getTime()) / 86400000);
-    
-    // Base temperature varies by season (simple model)
     const seasonalTemp = 15 + 10 * Math.sin((dayOfYear - 80) * 2 * Math.PI / 365);
-    
-    // Add some randomness based on city hash for consistency
     const cityHash = city.split('').reduce((hash, char) => hash + char.charCodeAt(0), 0);
-    const randomVariation = (cityHash % 20 - 10) / 2; // -5 to +5 degrees
-    const temperature = Math.round(seasonalTemp + randomVariation);
-    
-    // Weather conditions based on temperature and pseudo-randomness
-    const conditions = ['clear', 'clouds', 'rain', 'drizzle', 'snow'];
-    const descriptions = {
-      'clear': 'clear sky',
-      'clouds': 'few clouds',
-      'rain': 'light rain',
-      'drizzle': 'light drizzle',
-      'snow': 'light snow'
-    };
-    
-    // Determine weather based on temperature and day
-    let condition = 'clear';
-    if (temperature < 0) {
-      condition = Math.random() > 0.7 ? 'snow' : 'clouds';
-    } else if (temperature < 10) {
-      condition = Math.random() > 0.6 ? 'rain' : 'clouds';
-    } else if (temperature > 25) {
-      condition = Math.random() > 0.8 ? 'clear' : 'clouds';
-    } else {
-      const rand = (cityHash + dayOfYear) % 100;
-      if (rand < 40) condition = 'clear';
-      else if (rand < 70) condition = 'clouds';
-      else if (rand < 90) condition = 'drizzle';
-      else condition = 'rain';
-    }
+    const temperature = Math.round(seasonalTemp + (cityHash % 10 - 5));
     
     return {
       temperature,
-      condition,
-      description: descriptions[condition as keyof typeof descriptions],
-      humidity: Math.round(40 + (cityHash % 40)), // 40-80%
-      windSpeed: Math.round((cityHash % 15)), // 0-15 m/s
+      condition: 'clouds',
+      description: 'partly cloudy',
+      humidity: 65,
+      windSpeed: 5,
     };
   }
 
   async getWeatherForecast(city: string = 'London', days: number = 5) {
-    const forecast = [];
-    const today = new Date();
-    
-    for (let i = 0; i < days; i++) {
-      const date = new Date(today);
-      date.setDate(today.getDate() + i);
+    try {
+      const { lat, lon } = this.getCoordinates(city);
       
-      // Simulate different weather for each day
-      const weather = await this.getCurrentWeather(city + i); // Add variation
-      
-      forecast.push({
-        date: date.toISOString(),
-        temperature: weather.temperature + (Math.random() - 0.5) * 4, // Small daily variation
-        description: weather.description,
-        condition: weather.condition,
+      const response = await axios.get(this.baseUrl, {
+        params: {
+          latitude: lat,
+          longitude: lon,
+          daily: 'temperature_2m_max,temperature_2m_min,weather_code',
+          timezone: 'auto',
+          forecast_days: days
+        }
       });
+
+      const daily = response.data.daily;
+      const forecast = [];
+
+      for (let i = 0; i < days; i++) {
+        const { condition, description } = this.mapWeatherCode(daily.weather_code[i]);
+        forecast.push({
+          date: daily.time[i],
+          temperature: Math.round(daily.temperature_2m_max[i]),
+          description,
+          condition,
+        });
+      }
+
+      return forecast;
+    } catch (error) {
+      console.error('Weather forecast API error:', error);
+      return [];
     }
-    
-    return forecast;
   }
 
   generateWeatherRecommendation(weatherData: WeatherData) {
@@ -85,7 +131,7 @@ export class WeatherService {
     let reasoning = 'Moderate weather conditions allow for flexible work arrangement.';
     let confidence = 70;
     
-    if (condition.includes('rain') || condition.includes('storm')) {
+    if (condition.includes('rain') || condition.includes('thunderstorm')) {
       recommendation = 'wfh';
       reasoning = 'Poor weather conditions suggest working from home to avoid difficult commute.';
       confidence = 90;
