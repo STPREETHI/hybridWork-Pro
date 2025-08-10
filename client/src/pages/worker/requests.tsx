@@ -25,7 +25,7 @@ export default function WorkerRequests() {
   });
 
   // Fetch user's WFH requests
-  const { data: requests = [], isLoading } = useQuery({
+  const { data: requests = [], isLoading } = useQuery<any[]>({
     queryKey: ['/api/wfh-requests'],
     enabled: !!user?.id,
   });
@@ -95,16 +95,22 @@ export default function WorkerRequests() {
                 <h2 className="text-2xl font-bold text-neutral-900">WFH Requests</h2>
                 <p className="text-neutral-600">Submit and track your work from home requests</p>
               </div>
-              <Button onClick={() => setShowForm(!showForm)} className="bg-accent-600 hover:bg-accent-700">
+              <Button 
+                onClick={() => {
+                  console.log('New Request button clicked, showForm:', showForm);
+                  setShowForm(!showForm);
+                }} 
+                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center"
+              >
                 <Plus className="w-4 h-4 mr-2" />
                 {showForm ? 'Cancel' : 'New Request'}
               </Button>
             </div>
 
             {showForm && (
-              <Card className="mb-6">
+              <Card className="mb-6 border-2 border-blue-200 bg-blue-50">
                 <CardHeader>
-                  <CardTitle className="text-lg">Submit New WFH Request</CardTitle>
+                  <CardTitle className="text-lg text-blue-900">Submit New WFH Request</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={handleSubmit} className="space-y-4">
@@ -161,7 +167,7 @@ export default function WorkerRequests() {
                   <p className="text-neutral-500">No WFH requests found. Submit your first request above!</p>
                 ) : (
                   <div className="space-y-4">
-                    {requests.map((request: any) => (
+                    {(requests as any[]).map((request: any) => (
                       <div key={request.id} className="p-4 border border-neutral-200 rounded-lg">
                         <div className="flex justify-between items-start mb-2">
                           <div className="flex items-center gap-2">
