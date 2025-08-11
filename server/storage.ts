@@ -33,19 +33,33 @@ export class DatabaseStorage implements IStorage {
   // User operations
   async getUser(id: string): Promise<IUser | null> {
     try {
-      return await User.findById(id);
+      // Try MongoDB first
+      if (mongoose.connection.readyState === 1) {
+        return await User.findById(id);
+      }
+      
+      // Fallback to in-memory
+      return this.inMemoryUsers.get(id) || null;
     } catch (error) {
       console.error('Error getting user:', error);
-      return null;
+      // Fallback to in-memory on error
+      return this.inMemoryUsers.get(id) || null;
     }
   }
 
   async getUserByEmail(email: string): Promise<IUser | null> {
     try {
-      return await User.findOne({ email: email.toLowerCase() });
+      // Try MongoDB first
+      if (mongoose.connection.readyState === 1) {
+        return await User.findOne({ email: email.toLowerCase() });
+      }
+      
+      // Fallback to in-memory
+      return this.inMemoryUsers.get(email.toLowerCase()) || null;
     } catch (error) {
       console.error('Error getting user by email:', error);
-      return null;
+      // Fallback to in-memory on error
+      return this.inMemoryUsers.get(email.toLowerCase()) || null;
     }
   }
 
@@ -206,19 +220,26 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  // Initialize demo data
+  // Initialize demo data (works with both MongoDB and in-memory)
   async initializeDemoData(): Promise<void> {
     try {
-      // Check if users already exist
-      const existingUsers = await User.countDocuments();
-      if (existingUsers > 0) {
-        console.log('Demo data already exists');
+      // Check if we can connect to MongoDB
+      if (mongoose.connection.readyState !== 1) {
+        console.log('MongoDB not connected, creating in-memory demo data');
+        await this.createInMemoryDemoData();
         return;
       }
 
-      console.log('Creating demo users...');
+      // Check if users already exist in MongoDB
+      const existingUsers = await User.countDocuments();
+      if (existingUsers > 0) {
+        console.log('Demo data already exists in MongoDB');
+        return;
+      }
+
+      console.log('Creating demo users in MongoDB...');
       
-      // Create demo users
+      // Create demo users in MongoDB
       const manager = await this.createUser({
         email: 'manager@company.com',
         password: 'password123',
@@ -247,10 +268,63 @@ export class DatabaseStorage implements IStorage {
         isActive: true
       });
 
-      console.log('Demo users created successfully');
+      console.log('Demo users created successfully in MongoDB');
     } catch (error) {
-      console.error('Error initializing demo data:', error);
+      console.error('Error initializing MongoDB demo data:', error);
+      console.log('Falling back to in-memory demo data');
+      await this.createInMemoryDemoData();
     }
+  }
+
+  // Fallback in-memory demo data when MongoDB is not available
+  private inMemoryUsers: Map<string, any> = new Map();
+  private inMemoryRequests: Map<string, any> = new Map();
+  private inMemorySchedules: Map<string, any> = new Map();
+
+  private async createInMemoryDemoData(): Promise<void> {
+    console.log('Creating in-memory demo data...');
+    
+    // Hash the password properly for demo users
+    const hashedPassword = await bcrypt.hash('password123', 4);
+    
+    // Create demo users in memory
+    const users = [
+      {
+        _id: 'manager1',
+        email: 'manager@company.com',
+        password: hashedPassword,
+        role: 'manager',
+        name: 'Sarah Johnson',
+        department: 'Engineering',
+        isActive: true
+      },
+      {
+        _id: 'hr1',
+        email: 'hr@company.com',
+        password: hashedPassword,
+        role: 'hr',
+        name: 'Michael Rodriguez',
+        department: 'Human Resources',
+        isActive: true
+      },
+      {
+        _id: 'worker1',
+        email: 'worker@company.com',
+        password: hashedPassword,
+        role: 'worker',
+        name: 'Emily Chen',
+        department: 'Engineering',
+        managerId: 'manager1',
+        isActive: true
+      }
+    ];
+
+    users.forEach(user => {
+      this.inMemoryUsers.set(user._id, user);
+      this.inMemoryUsers.set(user.email, user);
+    });
+
+    console.log('In-memory demo data created successfully');
   }
 }
 

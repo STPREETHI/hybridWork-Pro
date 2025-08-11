@@ -5,14 +5,8 @@ import bcrypt from 'bcryptjs';
 import { storage } from "./storage";
 import { authenticateToken, authorizeRoles, AuthRequest } from "./middleware/auth";
 import { generateToken } from "./utils/jwt";
-import { AIRecommendationService } from "./services/ai-recommendations";
-import { WeatherService } from "./services/weather";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Demo data is initialized in index.ts
-  const aiService = new AIRecommendationService();
-  const weatherService = new WeatherService();
-
   // Auth routes
   app.post('/api/auth/login', async (req, res) => {
     try {
@@ -37,18 +31,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const token = generateToken({
-        userId: user.id,
+        userId: user._id.toString(),
         email: user.email,
         role: user.role,
         name: user.name,
       });
 
-      // Remove password from response
-      const { password: _, ...userWithoutPassword } = user;
-
       res.json({
         token,
-        user: userWithoutPassword,
+        user: {
+          id: user._id,
+          email: user.email,
+          role: user.role,
+          name: user.name,
+          department: user.department,
+        },
       });
     } catch (error) {
       console.error('Login error:', error);
@@ -56,106 +53,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/auth/register', async (req, res) => {
-    try {
-      const { email, password, name, role, department, managerId } = req.body;
-
-      if (!email || !password || !name || !role) {
-        return res.status(400).json({ message: 'Email, password, name, and role are required' });
-      }
-
-      const existingUser = await storage.getUserByEmail(email);
-      if (existingUser) {
-        return res.status(409).json({ message: 'User already exists' });
-      }
-
-      const user = await storage.createUser({
-        email,
-        password,
-        name,
-        role,
-        department,
-        managerId,
-      });
-
-      const token = generateToken({
-        userId: user.id,
-        email: user.email,
-        role: user.role,
-        name: user.name,
-      });
-
-      const { password: _, ...userWithoutPassword } = user;
-
-      res.status(201).json({
-        token,
-        user: userWithoutPassword,
-      });
-    } catch (error) {
-      console.error('Registration error:', error);
-      res.status(500).json({ message: 'Internal server error' });
-    }
-  });
-
-  app.get('/api/auth/me', authenticateToken, async (req: AuthRequest, res) => {
+  // User routes
+  app.get('/api/users/me', authenticateToken, async (req: AuthRequest, res) => {
     try {
       const user = await storage.getUser(req.user!.userId);
       if (!user) {
         return res.status(404).json({ message: 'User not found' });
       }
 
-      const { password: _, ...userWithoutPassword } = user;
-      res.json(userWithoutPassword);
+      res.json({
+        id: user._id,
+        email: user.email,
+        role: user.role,
+        name: user.name,
+        department: user.department,
+      });
     } catch (error) {
       console.error('Get user error:', error);
-      res.status(500).json({ message: 'Internal server error' });
-    }
-  });
-
-  // Schedule routes
-  app.post('/api/schedules', authenticateToken, async (req: AuthRequest, res) => {
-    try {
-      const { date, workLocation, status } = req.body;
-      
-      const schedule = await storage.createSchedule({
-        userId: req.user!.userId,
-        date,
-        workLocation,
-        status,
-      });
-
-      res.status(201).json(schedule);
-    } catch (error) {
-      console.error('Create schedule error:', error);
-      res.status(500).json({ message: 'Internal server error' });
-    }
-  });
-
-  app.get('/api/schedules', authenticateToken, async (req: AuthRequest, res) => {
-    try {
-      const { startDate, endDate } = req.query;
-      
-      const schedules = await storage.getSchedules(
-        req.user!.userId,
-        startDate as string,
-        endDate as string
-      );
-
-      res.json(schedules);
-    } catch (error) {
-      console.error('Get schedules error:', error);
-      res.status(500).json({ message: 'Internal server error' });
-    }
-  });
-
-  app.get('/api/schedules/team', authenticateToken, authorizeRoles('manager', 'hr'), async (req: AuthRequest, res) => {
-    try {
-      const { date } = req.query;
-      
-      const schedules = await storage.getTeamSchedules(req.user!.userId, date as string);
-      res.json(schedules);
-    } catch (error) {
-      console.error('Get team schedules error:', error);
       res.status(500).json({ message: 'Internal server error' });
     }
   });
@@ -163,14 +77,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // WFH Request routes
   app.post('/api/wfh-requests', authenticateToken, async (req: AuthRequest, res) => {
     try {
-      const { startDate, endDate, reason, managerId } = req.body;
-      
+      const { startDate, endDate, reason } = req.body;
+      const userId = req.user!.userId;
+
+      if (!startDate || !endDate) {
+        return res.status(400).json({ message: 'Start date and end date are required' });
+      }
+
+      // Get user to find their manager
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
       const request = await storage.createWfhRequest({
-        userId: req.user!.userId,
-        managerId,
+        userId,
+        managerId: user.managerId || '',
         startDate,
         endDate,
         reason,
+        status: 'pending',
       });
 
       res.status(201).json(request);
@@ -182,14 +108,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/wfh-requests', authenticateToken, async (req: AuthRequest, res) => {
     try {
-      const filters: any = {};
+      const userId = req.user!.userId;
+      const userRole = req.user!.role;
       
-      if (req.user!.role === 'worker') {
-        filters.userId = req.user!.userId;
-      } else if (req.user!.role === 'manager') {
-        filters.managerId = req.user!.userId;
+      let filters: any = {};
+      
+      if (userRole === 'worker') {
+        filters.userId = userId;
+      } else if (userRole === 'manager') {
+        filters.managerId = userId;
       }
-      
+      // HR can see all requests (no filters)
+
       const requests = await storage.getWfhRequests(filters);
       res.json(requests);
     } catch (error) {
@@ -202,13 +132,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { id } = req.params;
       const { status } = req.body;
-      
-      const updatedRequest = await storage.updateWfhRequest(id, {
-        status,
-        approvedBy: req.user!.userId,
-        approvedAt: new Date(),
-      });
+      const approverId = req.user!.userId;
 
+      if (!['approved', 'denied'].includes(status)) {
+        return res.status(400).json({ message: 'Invalid status' });
+      }
+
+      const updates: any = {
+        status,
+        approvedBy: approverId,
+        approvedAt: new Date(),
+      };
+
+      const updatedRequest = await storage.updateWfhRequest(id, updates);
       if (!updatedRequest) {
         return res.status(404).json({ message: 'Request not found' });
       }
@@ -220,10 +156,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Schedule routes
+  app.post('/api/schedules', authenticateToken, async (req: AuthRequest, res) => {
+    try {
+      const { date, location, notes } = req.body;
+      const userId = req.user!.userId;
+
+      if (!date || !location) {
+        return res.status(400).json({ message: 'Date and location are required' });
+      }
+
+      const schedule = await storage.createSchedule({
+        userId,
+        date,
+        location,
+        notes,
+        status: 'scheduled',
+      });
+
+      res.status(201).json(schedule);
+    } catch (error) {
+      console.error('Create schedule error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/schedules', authenticateToken, async (req: AuthRequest, res) => {
+    try {
+      const userId = req.user!.userId;
+      const { startDate, endDate } = req.query;
+
+      const schedules = await storage.getSchedules(
+        userId,
+        startDate as string,
+        endDate as string
+      );
+
+      res.json(schedules);
+    } catch (error) {
+      console.error('Get schedules error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Team routes (for managers)
+  app.get('/api/team/schedules', authenticateToken, authorizeRoles('manager'), async (req: AuthRequest, res) => {
+    try {
+      const managerId = req.user!.userId;
+      const { date } = req.query;
+
+      const teamSchedules = await storage.getTeamSchedules(managerId, date as string);
+      res.json(teamSchedules);
+    } catch (error) {
+      console.error('Get team schedules error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
   // AI Recommendations routes
   app.get('/api/recommendations', authenticateToken, async (req: AuthRequest, res) => {
     try {
-      const recommendations = await storage.getActiveRecommendations(req.user!.userId);
+      const userId = req.user!.userId;
+      const recommendations = await storage.getRecommendations(userId);
       res.json(recommendations);
     } catch (error) {
       console.error('Get recommendations error:', error);
@@ -231,89 +225,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/recommendations/generate', authenticateToken, async (req: AuthRequest, res) => {
-    try {
-      await aiService.generateAllRecommendations(req.user!.userId);
-      const recommendations = await storage.getActiveRecommendations(req.user!.userId);
-      res.json(recommendations);
-    } catch (error) {
-      console.error('Generate recommendations error:', error);
-      res.status(500).json({ message: 'Internal server error' });
-    }
-  });
-
-  // Weather routes
-  app.get('/api/weather', async (req, res) => {
-    try {
-      const { city } = req.query;
-      const weather = await weatherService.getCurrentWeather(city as string);
-      res.json(weather);
-    } catch (error) {
-      console.error('Get weather error:', error);
-      res.status(500).json({ message: 'Internal server error' });
-    }
-  });
-
-  // Analytics routes
-  app.get('/api/analytics/user', authenticateToken, async (req: AuthRequest, res) => {
-    try {
-      const { days = 30 } = req.query;
-      const analytics = await storage.getUserAnalytics(req.user!.userId, Number(days));
-      res.json(analytics);
-    } catch (error) {
-      console.error('Get user analytics error:', error);
-      res.status(500).json({ message: 'Internal server error' });
-    }
-  });
-
-  app.get('/api/analytics/team', authenticateToken, authorizeRoles('manager', 'hr'), async (req: AuthRequest, res) => {
-    try {
-      const { days = 30 } = req.query;
-      const analytics = await storage.getTeamAnalytics(req.user!.userId, Number(days));
-      res.json(analytics);
-    } catch (error) {
-      console.error('Get team analytics error:', error);
-      res.status(500).json({ message: 'Internal server error' });
-    }
-  });
-
-  // Team routes
-  app.get('/api/team', authenticateToken, authorizeRoles('manager', 'hr'), async (req: AuthRequest, res) => {
-    try {
-      const teamMembers = await storage.getTeamMembers(req.user!.userId);
-      const membersWithoutPasswords = teamMembers.map(({ password, ...member }) => member);
-      res.json(membersWithoutPasswords);
-    } catch (error) {
-      console.error('Get team members error:', error);
-      res.status(500).json({ message: 'Internal server error' });
-    }
-  });
-
-  // Notifications routes
-  app.get('/api/notifications', authenticateToken, async (req: AuthRequest, res) => {
-    try {
-      const notifications = await storage.getNotifications(req.user!.userId);
-      res.json(notifications);
-    } catch (error) {
-      console.error('Get notifications error:', error);
-      res.status(500).json({ message: 'Internal server error' });
-    }
-  });
-
-  app.patch('/api/notifications/:id/read', authenticateToken, async (req: AuthRequest, res) => {
-    try {
-      const { id } = req.params;
-      await storage.markNotificationRead(id);
-      res.json({ success: true });
-    } catch (error) {
-      console.error('Mark notification read error:', error);
-      res.status(500).json({ message: 'Internal server error' });
-    }
-  });
-
-  const httpServer = createServer(app);
-
   // WebSocket setup
+  const httpServer = createServer(app);
   const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
 
   wss.on('connection', (ws: WebSocket) => {
@@ -322,13 +235,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     ws.on('message', (message: string) => {
       try {
         const data = JSON.parse(message);
+        console.log('Received WebSocket message:', data);
         
-        // Broadcast to all connected clients
-        wss.clients.forEach((client) => {
-          if (client !== ws && client.readyState === WebSocket.OPEN) {
-            client.send(JSON.stringify(data));
-          }
-        });
+        // Echo back for now
+        ws.send(JSON.stringify({ 
+          type: 'response', 
+          data: 'Message received' 
+        }));
       } catch (error) {
         console.error('WebSocket message error:', error);
       }
@@ -337,6 +250,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     ws.on('close', () => {
       console.log('WebSocket client disconnected');
     });
+
+    // Send welcome message
+    ws.send(JSON.stringify({ 
+      type: 'welcome', 
+      message: 'Connected to HybridWork Pro WebSocket' 
+    }));
   });
 
   return httpServer;

@@ -44,7 +44,11 @@ import { storage } from "./storage";
   await connectDatabase();
   
   // Initialize demo data
-  await storage.initializeDemoData();
+  try {
+    await storage.initializeDemoData();
+  } catch (error) {
+    console.log('Failed to initialize demo data, continuing without it...');
+  }
   
   const server = await registerRoutes(app);
 

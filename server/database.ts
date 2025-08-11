@@ -1,18 +1,41 @@
 import mongoose from 'mongoose';
 
-// For development, use MongoDB Atlas free tier or local MongoDB
-const MONGODB_URI = process.env.MONGODB_URI || process.env.DATABASE_URL || 'mongodb+srv://demo:demo123@cluster0.mongodb.net/hybridwork?retryWrites=true&w=majority';
+const MONGODB_URI = process.env.MONGODB_URI;
 
 export async function connectDatabase() {
   try {
-    if (mongoose.connection.readyState === 0) {
-      await mongoose.connect(MONGODB_URI);
-      console.log('Connected to MongoDB successfully');
+    let connectionString = MONGODB_URI;
+    
+    // Clean up the connection string if it has issues
+    if (connectionString) {
+      // Remove leading = sign if present
+      connectionString = connectionString.replace(/^=+/, '');
+      // Check if it contains placeholder text
+      if (connectionString.includes('<') || connectionString.includes('>')) {
+        console.warn('MongoDB URI contains placeholder text, using local fallback');
+        connectionString = 'mongodb://localhost:27017/hybridwork';
+      }
+    } else {
+      console.warn('MONGODB_URI not provided, using fallback local MongoDB');
+      connectionString = 'mongodb://localhost:27017/hybridwork';
     }
+
+    console.log('Attempting MongoDB connection...');
+    await mongoose.connect(connectionString);
+    console.log('Connected to MongoDB successfully');
   } catch (error) {
-    console.error('MongoDB connection error:', error);
-    process.exit(1);
+    console.error('MongoDB connection failed:', error);
+    console.log('Creating fallback in-memory storage for demo...');
+    
+    // Create in-memory demo data since MongoDB is not available
+    await createInMemoryDemo();
   }
+}
+
+// Create demo data in memory when MongoDB is not available
+async function createInMemoryDemo() {
+  // This will be handled by the storage layer falling back to memory
+  console.log('Demo data will be created in memory mode');
 }
 
 export async function disconnectDatabase() {

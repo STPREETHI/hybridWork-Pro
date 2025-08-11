@@ -51,8 +51,7 @@ const UserSchema = new Schema<IUser>({
   timestamps: true
 });
 
-// Index for performance
-UserSchema.index({ email: 1 });
+// Indexes for performance (remove duplicate email index to fix warning)
 UserSchema.index({ role: 1 });
 UserSchema.index({ managerId: 1 });
 
