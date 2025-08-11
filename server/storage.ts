@@ -1,361 +1,256 @@
-import { 
-  type User, 
-  type InsertUser, 
-  type Schedule, 
-  type InsertSchedule,
-  type WfhRequest,
-  type InsertWfhRequest,
-  type AiRecommendation,
-  type InsertAiRecommendation,
-  type Notification,
-  type InsertNotification,
-  type Analytics,
-  type InsertAnalytics,
-  users,
-  schedules,
-  wfhRequests,
-  aiRecommendations,
-  notifications,
-  analytics,
-} from "@shared/schema";
-import { db } from './db';
-import { eq, and, gte, lte, desc, asc } from 'drizzle-orm';
+import { User, IUser } from './models/User';
+import { WfhRequest, IWfhRequest } from './models/WfhRequest';
+import { Schedule, ISchedule } from './models/Schedule';
+import { Recommendation, IRecommendation } from './models/Recommendation';
 import bcrypt from 'bcryptjs';
 
+// Interface for storage operations
 export interface IStorage {
-  // User methods
-  getUser(id: string): Promise<User | undefined>;
-  getUserByEmail(email: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
-  updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
-  getTeamMembers(managerId: string): Promise<User[]>;
+  // User operations
+  getUser(id: string): Promise<IUser | null>;
+  getUserByEmail(email: string): Promise<IUser | null>;
+  createUser(userData: Partial<IUser>): Promise<IUser>;
+  updateUser(id: string, updates: Partial<IUser>): Promise<IUser | null>;
+  getTeamMembers(managerId: string): Promise<IUser[]>;
   
-  // Schedule methods
-  createSchedule(schedule: InsertSchedule): Promise<Schedule>;
-  getSchedule(userId: string, date: string): Promise<Schedule | undefined>;
-  getSchedules(userId: string, startDate: string, endDate: string): Promise<Schedule[]>;
-  getTeamSchedules(managerId: string, date: string): Promise<Schedule[]>;
-  updateSchedule(id: string, updates: Partial<Schedule>): Promise<Schedule | undefined>;
+  // WFH Request operations
+  createWfhRequest(requestData: Partial<IWfhRequest>): Promise<IWfhRequest>;
+  getWfhRequests(filters?: any): Promise<IWfhRequest[]>;
+  updateWfhRequest(id: string, updates: Partial<IWfhRequest>): Promise<IWfhRequest | null>;
   
-  // WFH Request methods
-  createWfhRequest(request: InsertWfhRequest): Promise<WfhRequest>;
-  getWfhRequest(id: string): Promise<WfhRequest | undefined>;
-  getWfhRequests(filters: { userId?: string; managerId?: string; status?: string }): Promise<WfhRequest[]>;
-  updateWfhRequest(id: string, updates: Partial<WfhRequest>): Promise<WfhRequest | undefined>;
+  // Schedule operations
+  createSchedule(scheduleData: Partial<ISchedule>): Promise<ISchedule>;
+  getSchedules(userId: string, startDate?: string, endDate?: string): Promise<ISchedule[]>;
+  getTeamSchedules(managerId: string, date?: string): Promise<any[]>;
   
-  // AI Recommendation methods
-  createAiRecommendation(recommendation: InsertAiRecommendation): Promise<AiRecommendation>;
-  getActiveRecommendations(userId: string): Promise<AiRecommendation[]>;
-  deactivateRecommendation(id: string): Promise<void>;
-  
-  // Notification methods
-  createNotification(notification: InsertNotification): Promise<Notification>;
-  getNotifications(userId: string): Promise<Notification[]>;
-  markNotificationRead(id: string): Promise<void>;
-  
-  // Analytics methods
-  createAnalytics(analytics: InsertAnalytics): Promise<Analytics>;
-  getUserAnalytics(userId: string, days: number): Promise<Analytics[]>;
-  getTeamAnalytics(managerId: string, days: number): Promise<Analytics[]>;
+  // Recommendation operations
+  createRecommendation(recData: Partial<IRecommendation>): Promise<IRecommendation>;
+  getRecommendations(userId: string): Promise<IRecommendation[]>;
+  updateRecommendation(id: string, updates: Partial<IRecommendation>): Promise<IRecommendation | null>;
 }
 
 export class DatabaseStorage implements IStorage {
-  // User methods
-  async getUser(id: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user;
-  }
-
-  async getUserByEmail(email: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.email, email));
-    return user;
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const hashedPassword = await bcrypt.hash(insertUser.password, 6);
-    
-    const [user] = await db
-      .insert(users)
-      .values({
-        email: insertUser.email,
-        password: hashedPassword,
-        role: insertUser.role,
-        name: insertUser.name,
-        department: insertUser.department,
-        managerId: insertUser.managerId,
-      })
-      .returning();
-    
-    return user;
-  }
-
-  async updateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
-    const [user] = await db
-      .update(users)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(users.id, id))
-      .returning();
-    
-    return user;
-  }
-
-  async getTeamMembers(managerId: string): Promise<User[]> {
-    return await db.select().from(users).where(eq(users.managerId, managerId));
-  }
-
-  // Schedule methods
-  async createSchedule(insertSchedule: InsertSchedule): Promise<Schedule> {
-    const [schedule] = await db
-      .insert(schedules)
-      .values(insertSchedule)
-      .returning();
-    
-    return schedule;
-  }
-
-  async getSchedule(userId: string, date: string): Promise<Schedule | undefined> {
-    const [schedule] = await db
-      .select()
-      .from(schedules)
-      .where(and(eq(schedules.userId, userId), eq(schedules.date, date)));
-    
-    return schedule;
-  }
-
-  async getSchedules(userId: string, startDate: string, endDate: string): Promise<Schedule[]> {
-    return await db
-      .select()
-      .from(schedules)
-      .where(
-        and(
-          eq(schedules.userId, userId),
-          gte(schedules.date, startDate),
-          lte(schedules.date, endDate)
-        )
-      )
-      .orderBy(asc(schedules.date));
-  }
-
-  async getTeamSchedules(managerId: string, date: string): Promise<Schedule[]> {
-    const teamMembers = await this.getTeamMembers(managerId);
-    const teamMemberIds = teamMembers.map(member => member.id);
-    
-    if (teamMemberIds.length === 0) return [];
-    
-    return await db
-      .select()
-      .from(schedules)
-      .where(eq(schedules.date, date))
-      .orderBy(asc(schedules.userId));
-  }
-
-  async updateSchedule(id: string, updates: Partial<Schedule>): Promise<Schedule | undefined> {
-    const [schedule] = await db
-      .update(schedules)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(schedules.id, id))
-      .returning();
-    
-    return schedule;
-  }
-
-  // WFH Request methods
-  async createWfhRequest(insertRequest: InsertWfhRequest): Promise<WfhRequest> {
-    const [request] = await db
-      .insert(wfhRequests)
-      .values({
-        userId: insertRequest.userId,
-        managerId: insertRequest.managerId,
-        startDate: insertRequest.startDate,
-        endDate: insertRequest.endDate,
-        reason: insertRequest.reason,
-      })
-      .returning();
-    
-    return request;
-  }
-
-  async getWfhRequest(id: string): Promise<WfhRequest | undefined> {
-    const [request] = await db.select().from(wfhRequests).where(eq(wfhRequests.id, id));
-    return request;
-  }
-
-  async getWfhRequests(filters: { userId?: string; managerId?: string; status?: string }): Promise<WfhRequest[]> {
-    let query = db.select().from(wfhRequests);
-    
-    const conditions = [];
-    if (filters.userId) conditions.push(eq(wfhRequests.userId, filters.userId));
-    if (filters.managerId) conditions.push(eq(wfhRequests.managerId, filters.managerId));
-    if (filters.status) conditions.push(eq(wfhRequests.status, filters.status));
-    
-    if (conditions.length > 0) {
-      query = query.where(and(...conditions));
+  // User operations
+  async getUser(id: string): Promise<IUser | null> {
+    try {
+      return await User.findById(id);
+    } catch (error) {
+      console.error('Error getting user:', error);
+      return null;
     }
-    
-    return await query.orderBy(desc(wfhRequests.createdAt));
   }
 
-  async updateWfhRequest(id: string, updates: Partial<WfhRequest>): Promise<WfhRequest | undefined> {
-    const [request] = await db
-      .update(wfhRequests)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(wfhRequests.id, id))
-      .returning();
-    
-    return request;
+  async getUserByEmail(email: string): Promise<IUser | null> {
+    try {
+      return await User.findOne({ email: email.toLowerCase() });
+    } catch (error) {
+      console.error('Error getting user by email:', error);
+      return null;
+    }
   }
 
-  // AI Recommendation methods
-  async createAiRecommendation(insertRecommendation: InsertAiRecommendation): Promise<AiRecommendation> {
-    const [recommendation] = await db
-      .insert(aiRecommendations)
-      .values({
-        userId: insertRecommendation.userId,
-        type: insertRecommendation.type,
-        title: insertRecommendation.title,
-        description: insertRecommendation.description,
-        recommendation: insertRecommendation.recommendation,
-        priority: insertRecommendation.priority,
-        expiresAt: insertRecommendation.expiresAt,
-        metadata: insertRecommendation.metadata,
-      })
-      .returning();
-    
-    return recommendation;
+  async createUser(userData: Partial<IUser>): Promise<IUser> {
+    try {
+      // Hash password if provided
+      if (userData.password) {
+        userData.password = await bcrypt.hash(userData.password, 4);
+      }
+      
+      const user = new User(userData);
+      return await user.save();
+    } catch (error) {
+      console.error('Error creating user:', error);
+      throw error;
+    }
   }
 
-  async getActiveRecommendations(userId: string): Promise<AiRecommendation[]> {
-    const now = new Date();
-    return await db
-      .select()
-      .from(aiRecommendations)
-      .where(
-        and(
-          eq(aiRecommendations.userId, userId),
-          eq(aiRecommendations.isActive, true)
-        )
-      )
-      .orderBy(desc(aiRecommendations.createdAt));
+  async updateUser(id: string, updates: Partial<IUser>): Promise<IUser | null> {
+    try {
+      // Hash password if being updated
+      if (updates.password) {
+        updates.password = await bcrypt.hash(updates.password, 4);
+      }
+      
+      return await User.findByIdAndUpdate(id, updates, { new: true });
+    } catch (error) {
+      console.error('Error updating user:', error);
+      return null;
+    }
   }
 
-  async deactivateRecommendation(id: string): Promise<void> {
-    await db
-      .update(aiRecommendations)
-      .set({ isActive: false })
-      .where(eq(aiRecommendations.id, id));
+  async getTeamMembers(managerId: string): Promise<IUser[]> {
+    try {
+      return await User.find({ managerId });
+    } catch (error) {
+      console.error('Error getting team members:', error);
+      return [];
+    }
   }
 
-  // Notification methods
-  async createNotification(insertNotification: InsertNotification): Promise<Notification> {
-    const [notification] = await db
-      .insert(notifications)
-      .values(insertNotification)
-      .returning();
-    
-    return notification;
+  // WFH Request operations
+  async createWfhRequest(requestData: Partial<IWfhRequest>): Promise<IWfhRequest> {
+    try {
+      const request = new WfhRequest(requestData);
+      return await request.save();
+    } catch (error) {
+      console.error('Error creating WFH request:', error);
+      throw error;
+    }
   }
 
-  async getNotifications(userId: string): Promise<Notification[]> {
-    return await db
-      .select()
-      .from(notifications)
-      .where(eq(notifications.userId, userId))
-      .orderBy(desc(notifications.createdAt));
+  async getWfhRequests(filters: any = {}): Promise<IWfhRequest[]> {
+    try {
+      const query: any = {};
+      
+      if (filters.userId) query.userId = filters.userId;
+      if (filters.managerId) query.managerId = filters.managerId;
+      if (filters.status) query.status = filters.status;
+      
+      return await WfhRequest.find(query).sort({ createdAt: -1 });
+    } catch (error) {
+      console.error('Error getting WFH requests:', error);
+      return [];
+    }
   }
 
-  async markNotificationRead(id: string): Promise<void> {
-    await db
-      .update(notifications)
-      .set({ isRead: true })
-      .where(eq(notifications.id, id));
+  async updateWfhRequest(id: string, updates: Partial<IWfhRequest>): Promise<IWfhRequest | null> {
+    try {
+      return await WfhRequest.findByIdAndUpdate(id, updates, { new: true });
+    } catch (error) {
+      console.error('Error updating WFH request:', error);
+      return null;
+    }
   }
 
-  // Analytics methods
-  async createAnalytics(insertAnalytics: InsertAnalytics): Promise<Analytics> {
-    const [analytic] = await db
-      .insert(analytics)
-      .values(insertAnalytics)
-      .returning();
-    
-    return analytic;
+  // Schedule operations
+  async createSchedule(scheduleData: Partial<ISchedule>): Promise<ISchedule> {
+    try {
+      const schedule = new Schedule(scheduleData);
+      return await schedule.save();
+    } catch (error) {
+      console.error('Error creating schedule:', error);
+      throw error;
+    }
   }
 
-  async getUserAnalytics(userId: string, days: number): Promise<Analytics[]> {
-    const cutoffDate = new Date();
-    cutoffDate.setDate(cutoffDate.getDate() - days);
-    const cutoffDateStr = cutoffDate.toISOString().split('T')[0];
-    
-    return await db
-      .select()
-      .from(analytics)
-      .where(
-        and(
-          eq(analytics.userId, userId),
-          gte(analytics.date, cutoffDateStr)
-        )
-      )
-      .orderBy(desc(analytics.date));
+  async getSchedules(userId: string, startDate?: string, endDate?: string): Promise<ISchedule[]> {
+    try {
+      const query: any = { userId };
+      
+      if (startDate && endDate) {
+        query.date = { $gte: startDate, $lte: endDate };
+      } else if (startDate) {
+        query.date = { $gte: startDate };
+      } else if (endDate) {
+        query.date = { $lte: endDate };
+      }
+      
+      return await Schedule.find(query).sort({ date: 1 });
+    } catch (error) {
+      console.error('Error getting schedules:', error);
+      return [];
+    }
   }
 
-  async getTeamAnalytics(managerId: string, days: number): Promise<Analytics[]> {
-    const teamMembers = await this.getTeamMembers(managerId);
-    const teamMemberIds = teamMembers.map(member => member.id);
-    
-    if (teamMemberIds.length === 0) return [];
-    
-    const cutoffDate = new Date();
-    cutoffDate.setDate(cutoffDate.getDate() - days);
-    const cutoffDateStr = cutoffDate.toISOString().split('T')[0];
-    
-    return await db
-      .select()
-      .from(analytics)
-      .where(gte(analytics.date, cutoffDateStr))
-      .orderBy(desc(analytics.date));
+  async getTeamSchedules(managerId: string, date?: string): Promise<any[]> {
+    try {
+      // Get team members first
+      const teamMembers = await this.getTeamMembers(managerId);
+      const teamMemberIds = teamMembers.map(member => member._id);
+      
+      const query: any = { userId: { $in: teamMemberIds } };
+      if (date) {
+        query.date = date;
+      }
+      
+      const schedules = await Schedule.find(query);
+      
+      // Populate with user info
+      return await Schedule.populate(schedules, { path: 'userId', select: 'name email department' });
+    } catch (error) {
+      console.error('Error getting team schedules:', error);
+      return [];
+    }
   }
 
-  // Seed initial data
-  async seedData(): Promise<void> {
-    // Check if users exist first
-    const existingUsers = await db.select().from(users).limit(1);
-    if (existingUsers.length > 0) return; // Already seeded
-    
-    const hashedPassword = await bcrypt.hash('password123', 6);
-    
-    // Create manager
-    const [manager] = await db
-      .insert(users)
-      .values({
+  // Recommendation operations
+  async createRecommendation(recData: Partial<IRecommendation>): Promise<IRecommendation> {
+    try {
+      const recommendation = new Recommendation(recData);
+      return await recommendation.save();
+    } catch (error) {
+      console.error('Error creating recommendation:', error);
+      throw error;
+    }
+  }
+
+  async getRecommendations(userId: string): Promise<IRecommendation[]> {
+    try {
+      return await Recommendation.find({ 
+        userId, 
+        isActive: true,
+        validUntil: { $gte: new Date() }
+      }).sort({ priority: -1, createdAt: -1 });
+    } catch (error) {
+      console.error('Error getting recommendations:', error);
+      return [];
+    }
+  }
+
+  async updateRecommendation(id: string, updates: Partial<IRecommendation>): Promise<IRecommendation | null> {
+    try {
+      return await Recommendation.findByIdAndUpdate(id, updates, { new: true });
+    } catch (error) {
+      console.error('Error updating recommendation:', error);
+      return null;
+    }
+  }
+
+  // Initialize demo data
+  async initializeDemoData(): Promise<void> {
+    try {
+      // Check if users already exist
+      const existingUsers = await User.countDocuments();
+      if (existingUsers > 0) {
+        console.log('Demo data already exists');
+        return;
+      }
+
+      console.log('Creating demo users...');
+      
+      // Create demo users
+      const manager = await this.createUser({
         email: 'manager@company.com',
-        password: hashedPassword,
+        password: 'password123',
         role: 'manager',
-        name: 'John Smith',
-        department: 'Engineering',
-      })
-      .returning();
-
-    // Create HR
-    await db
-      .insert(users)
-      .values({
-        email: 'hr@company.com',
-        password: hashedPassword,
-        role: 'hr',
         name: 'Sarah Johnson',
-        department: 'Human Resources',
+        department: 'Engineering',
+        isActive: true
       });
 
-    // Create worker under manager
-    await db
-      .insert(users)
-      .values({
+      const hr = await this.createUser({
+        email: 'hr@company.com',
+        password: 'password123',
+        role: 'hr',
+        name: 'Michael Rodriguez',
+        department: 'Human Resources',
+        isActive: true
+      });
+
+      const worker = await this.createUser({
         email: 'worker@company.com',
-        password: hashedPassword,
+        password: 'password123',
         role: 'worker',
         name: 'Emily Chen',
         department: 'Engineering',
-        managerId: manager.id,
+        managerId: manager._id,
+        isActive: true
       });
+
+      console.log('Demo users created successfully');
+    } catch (error) {
+      console.error('Error initializing demo data:', error);
+    }
   }
 }
 

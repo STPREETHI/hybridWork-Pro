@@ -36,7 +36,16 @@ app.use((req, res, next) => {
   next();
 });
 
+import { connectDatabase } from "./database";
+import { storage } from "./storage";
+
 (async () => {
+  // Connect to MongoDB
+  await connectDatabase();
+  
+  // Initialize demo data
+  await storage.initializeDemoData();
+  
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
