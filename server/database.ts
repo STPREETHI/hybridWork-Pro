@@ -10,10 +10,18 @@ export async function connectDatabase() {
     if (connectionString) {
       // Remove leading = sign if present
       connectionString = connectionString.replace(/^=+/, '');
+      console.log(`Original URI: ${connectionString}`);
+      
       // Check if it contains placeholder text
       if (connectionString.includes('<') || connectionString.includes('>')) {
-        console.warn('MongoDB URI contains placeholder text, using local fallback');
-        connectionString = 'mongodb://localhost:27017/hybridwork';
+        console.warn('MongoDB URI contains placeholder text, fixing it...');
+        // Fix the placeholder password format
+        connectionString = connectionString.replace('<408081preethi>', '408081preethi');
+        // Add database name if missing
+        if (!connectionString.includes('hybridwork')) {
+          connectionString += '/hybridwork';
+        }
+        console.log(`Fixed URI: ${connectionString}`);
       }
     } else {
       console.warn('MONGODB_URI not provided, using fallback local MongoDB');

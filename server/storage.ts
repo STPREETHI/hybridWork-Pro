@@ -2,6 +2,7 @@ import { User, IUser } from './models/User';
 import { WfhRequest, IWfhRequest } from './models/WfhRequest';
 import { Schedule, ISchedule } from './models/Schedule';
 import { Recommendation, IRecommendation } from './models/Recommendation';
+import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
 // Interface for storage operations

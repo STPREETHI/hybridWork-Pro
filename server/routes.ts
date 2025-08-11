@@ -53,8 +53,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // User routes
-  app.get('/api/users/me', authenticateToken, async (req: AuthRequest, res) => {
+  // User info route  
+  app.get('/api/auth/me', authenticateToken, async (req: AuthRequest, res) => {
     try {
       const user = await storage.getUser(req.user!.userId);
       if (!user) {
