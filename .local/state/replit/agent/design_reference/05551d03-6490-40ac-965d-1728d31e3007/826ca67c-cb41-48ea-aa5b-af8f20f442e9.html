@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HybridWork Pro - Enterprise Work Planning Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#E3F2FD',
+                            100: '#BBDEFB',
+                            500: '#1976D2',
+                            600: '#1565C0',
+                            700: '#0D47A1'
+                        },
+                        secondary: {
+                            50: '#E8F5E8',
+                            100: '#C8E6C9',
+                            500: '#388E3C',
+                            600: '#2E7D32',
+                            700: '#1B5E20'
+                        },
+                        accent: {
+                            500: '#00796B',
+                            600: '#00695C'
+                        },
+                        neutral: {
+                            100: '#F5F5F5',
+                            200: '#EEEEEE',
+                            300: '#E0E0E0',
+                            400: '#BDBDBD',
+                            500: '#9E9E9E',
+                            600: '#757575',
+                            700: '#616161',
+                            800: '#424242',
+                            900: '#212121'
+                        }
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 font-sans">
+
+    <!-- @COMPONENT: LoginPage -->
+    <div id="loginPage" class="min-h-screen bg-gradient-to-br from-primary-50 to-secondary-50 flex items-center justify-center px-4">
+        <div class="max-w-md w-full">
+            <!-- Logo and Header -->
+            <div class="text-center mb-8">
+                <div class="mx-auto w-16 h-16 bg-primary-500 rounded-xl flex items-center justify-center mb-4">
+                    <i data-lucide="building-2" class="w-8 h-8 text-white"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-neutral-900 mb-2">HybridWork Pro</h1>
+                <p class="text-neutral-600">Enterprise Work Planning Platform</p>
+            </div>
+
+            <!-- Login Form -->
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <form data-event="submit:handleLogin">
+                    <div class="space-y-6">
+                        <!-- Role Selection -->
+                        <div>
+                            <label class="text-sm font-medium text-neutral-700 mb-3 block">Select Your Role</label>
+                            <div class="grid grid-cols-1 gap-3">
+                                <!-- Manager Role -->
+                                <label class="relative flex items-center p-4 border border-neutral-200 rounded-xl cursor-pointer hover:border-primary-300 transition-colors">
+                                    <input type="radio" name="role" value="manager" class="sr-only peer">
+                                    <div class="w-5 h-5 border-2 border-neutral-300 rounded-full peer-checked:border-primary-500 peer-checked:bg-primary-500 flex items-center justify-center">
+                                        <div class="w-2 h-2 bg-white rounded-full opacity-0 peer-checked:opacity-100"></div>
+                                    </div>
+                                    <div class="ml-3 flex items-center">
+                                        <i data-lucide="users" class="w-5 h-5 text-primary-500 mr-3"></i>
+                                        <div>
+                                            <div class="font-medium text-neutral-900">Manager</div>
+                                            <div class="text-sm text-neutral-500">Team oversight & resource planning</div>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <!-- HR Role -->
+                                <label class="relative flex items-center p-4 border border-neutral-200 rounded-xl cursor-pointer hover:border-primary-300 transition-colors">
+                                    <input type="radio" name="role" value="hr" class="sr-only peer">
+                                    <div class="w-5 h-5 border-2 border-neutral-300 rounded-full peer-checked:border-primary-500 peer-checked:bg-primary-500 flex items-center justify-center">
+                                        <div class="w-2 h-2 bg-white rounded-full opacity-0 peer-checked:opacity-100"></div>
+                                    </div>
+                                    <div class="ml-3 flex items-center">
+                                        <i data-lucide="user-check" class="w-5 h-5 text-secondary-500 mr-3"></i>
+                                        <div>
+                                            <div class="font-medium text-neutral-900">HR Professional</div>
+                                            <div class="text-sm text-neutral-500">Employee management & compliance</div>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <!-- Worker Role -->
+                                <label class="relative flex items-center p-4 border border-neutral-200 rounded-xl cursor-pointer hover:border-primary-300 transition-colors">
+                                    <input type="radio" name="role" value="worker" class="sr-only peer">
+                                    <div class="w-5 h-5 border-2 border-neutral-300 rounded-full peer-checked:border-primary-500 peer-checked:bg-primary-500 flex items-center justify-center">
+                                        <div class="w-2 h-2 bg-white rounded-full opacity-0 peer-checked:opacity-100"></div>
+                                    </div>
+                                    <div class="ml-3 flex items-center">
+                                        <i data-lucide="user" class="w-5 h-5 text-accent-500 mr-3"></i>
+                                        <div>
+                                            <div class="font-medium text-neutral-900">Employee</div>
+                                            <div class="text-sm text-neutral-500">Personal schedule & WFH requests</div>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Email Input -->
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-neutral-700 mb-2">Email Address</label>
+                            <input type="email" id="email" name="email" required 
+                                   class="w-full px-4 py-3 border border-neutral-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all"
+                                   placeholder="Enter your work email" data-mock="true">
+                        </div>
+
+                        <!-- Password Input -->
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-neutral-700 mb-2">Password</label>
+                            <div class="relative">
+                                <input type="password" id="password" name="password" required
+                                       class="w-full px-4 py-3 pr-12 border border-neutral-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all"
+                                       placeholder="Enter your password" data-mock="true">
+                                <button type="button" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-neutral-400 hover:text-neutral-600">
+                                    <i data-lucide="eye" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Remember Me & Forgot Password -->
+                        <div class="flex items-center justify-between">
+                            <label class="flex items-center">
+                                <input type="checkbox" class="w-4 h-4 text-primary-500 border-neutral-300 rounded focus:ring-primary-500">
+                                <span class="ml-2 text-sm text-neutral-600">Remember me</span>
+                            </label>
+                            <a href="#" class="text-sm text-primary-500 hover:text-primary-600">Forgot password?</a>
+                        </div>
+
+                        <!-- Login Button -->
+                        <button type="submit" 
+                                class="w-full bg-primary-500 text-white font-medium py-3 px-4 rounded-xl hover:bg-primary-600 focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-all">
+                            Sign In
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Footer -->
+                <div class="mt-6 text-center text-sm text-neutral-500">
+                    Need help? <a href="#" class="text-primary-500 hover:text-primary-600">Contact IT Support</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: LoginPage -->
+
+    <!-- @COMPONENT: ManagerDashboard -->
+    <div id="managerDashboard" class="min-h-screen bg-gray-50 hidden">
+        <!-- Top Navigation -->
+        <nav class="bg-white border-b border-neutral-200 px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-primary-500 rounded-lg flex items-center justify-center mr-3">
+                        <i data-lucide="building-2" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <h1 class="text-xl font-semibold text-neutral-900">Manager Dashboard</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- AI Recommendations Alert -->
+                    <div class="relative">
+                        <button class="p-2 text-neutral-400 hover:text-neutral-600 relative">
+                            <i data-lucide="brain" class="w-6 h-6"></i>
+                            <span class="absolute -top-1 -right-1 w-3 h-3 bg-secondary-500 rounded-full"></span>
+                        </button>
+                    </div>
+                    <!-- Notifications -->
+                    <div class="relative">
+                        <button class="p-2 text-neutral-400 hover:text-neutral-600 relative">
+                            <i data-lucide="bell" class="w-6 h-6"></i>
+                            <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">3</span>
+                        </button>
+                    </div>
+                    <!-- Profile -->
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center mr-2">
+                            <i data-lucide="user" class="w-5 h-5 text-primary-600"></i>
+                        </div>
+                        <span class="text-sm font-medium text-neutral-700" data-bind="user.name">Sarah Johnson</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="flex">
+            <!-- Sidebar -->
+            <aside class="w-64 bg-white border-r border-neutral-200 min-h-screen">
+                <nav class="p-4">
+                    <ul class="space-y-2">
+                        <li>
+                            <a href="#" class="flex items-center px-4 py-3 text-primary-700 bg-primary-50 rounded-xl font-medium">
+                                <i data-lucide="layout-dashboard" class="w-5 h-5 mr-3"></i>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center px-4 py-3 text-neutral-600 hover:text-primary-700 hover:bg-primary-50 rounded-xl transition-all">
+                                <i data-lucide="users" class="w-5 h-5 mr-3"></i>
+                                Team Overview
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center px-4 py-3 text-neutral-600 hover:text-primary-700 hover:bg-primary-50 rounded-xl transition-all">
+                                <i data-lucide="calendar" class="w-5 h-5 mr-3"></i>
+                                Schedule Management
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center px-4 py-3 text-neutral-600 hover:text-primary-700 hover:bg-primary-50 rounded-xl transition-all">
+                                <i data-lucide="clipboard-check" class="w-5 h-5 mr-3"></i>
+                                WFH Requests
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center px-4 py-3 text-neutral-600 hover:text-primary-700 hover:bg-primary-50 rounded-xl transition-all">
+                                <i data-lucide="bar-chart-3" class="w-5 h-5 mr-3"></i>
+                                Analytics
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center px-4 py-3 text-neutral-600 hover:text-primary-700 hover:bg-primary-50 rounded-xl transition-all">
+                                <i data-lucide="settings" class="w-5 h-5 mr-3"></i>
+                                Settings
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="flex-1 p-6">
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Total Team Members -->
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-neutral-200">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center">
+                                <i data-lucide="users" class="w-6 h-6 text-primary-600"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-2xl font-bold text-neutral-900" data-bind="stats.totalMembers">24</p>
+                                <p class="text-sm text-neutral-500">Team Members</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- WFH Today -->
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-neutral-200">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-secondary-100 rounded-xl flex items-center justify-center">
+                                <i data-lucide="home" class="w-6 h-6 text-secondary-600"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-2xl font-bold text-neutral-900" data-bind="stats.wfhToday">8</p>
+                                <p class="text-sm text-neutral-500">WFH Today</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Requests -->
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-neutral-200">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center">
+                                <i data-lucide="clock" class="w-6 h-6 text-yellow-600"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-2xl font-bold text-neutral-900" data-bind="stats.pendingRequests">5</p>
+                                <p class="text-sm text-neutral-500">Pending Requests</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Productivity Score -->
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-neutral-200">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                                <i data-lucide="trending-up" class="w-6 h-6 text-green-600"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-2xl font-bold text-neutral-900" data-bind="stats.productivityScore">87%</p>
+                                <p class="text-sm text-neutral-500">Productivity</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- AI Recommendations Panel -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-lg font-semibold text-neutral-900 flex items-center">
+                                    <i data-lucide="brain" class="w-5 h-5 text-secondary-500 mr-2"></i>
+                                    AI Recommendations
+                                </h3>
+                                <span class="text-xs bg-secondary-100 text-secondary-700 px-2 py-1 rounded-full">Live</span>
+                            </div>
+                            
+                            <!-- Weather-based Recommendation -->
+                            <div class="space-y-4">
+                                <div class="flex items-start p-4 bg-blue-50 rounded-xl border border-blue-200">
+                                    <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center mr-4">
+                                        <i data-lucide="cloud-rain" class="w-5 h-5 text-white"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h4 class="font-medium text-neutral-900 mb-1">Weather Impact Alert</h4>
+                                        <p class="text-sm text-neutral-600 mb-2">Heavy rain expected tomorrow. Consider encouraging WFH for commuting teams.</p>
+                                        <div class="flex items-center text-xs text-blue-600">
+                                            <i data-lucide="users" class="w-4 h-4 mr-1"></i>
+                                            <span>12 team members affected</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Traffic-based Recommendation -->
+                                <div class="flex items-start p-4 bg-yellow-50 rounded-xl border border-yellow-200">
+                                    <div class="w-10 h-10 bg-yellow-500 rounded-lg flex items-center justify-center mr-4">
+                                        <i data-lucide="traffic-cone" class="w-5 h-5 text-white"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h4 class="font-medium text-neutral-900 mb-1">Traffic Analysis</h4>
+                                        <p class="text-sm text-neutral-600 mb-2">Major highway construction causing 45min delays. Suggest flexible hours or WFH.</p>
+                                        <div class="flex items-center text-xs text-yellow-600">
+                                            <i data-lucide="clock" class="w-4 h-4 mr-1"></i>
+                                            <span>Peak hours: 7-9 AM, 5-7 PM</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Productivity Pattern -->
+                                <div class="flex items-start p-4 bg-green-50 rounded-xl border border-green-200">
+                                    <div class="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center mr-4">
+                                        <i data-lucide="trending-up" class="w-5 h-5 text-white"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h4 class="font-medium text-neutral-900 mb-1">Productivity Insight</h4>
+                                        <p class="text-sm text-neutral-600 mb-2">Development team shows 15% higher output on WFH days. Consider hybrid optimization.</p>
+                                        <div class="flex items-center text-xs text-green-600">
+                                            <i data-lucide="bar-chart" class="w-4 h-4 mr-1"></i>
+                                            <span>Based on last 30 days data</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Team Status -->
+                    <div class="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+                        <h3 class="text-lg font-semibold text-neutral-900 mb-6">Team Status Today</h3>
+                        <div class="space-y-4">
+                            <!-- @MAP: teamMembers.map(member => ( -->
+                            <div class="flex items-center justify-between p-3 bg-neutral-50 rounded-lg" data-mock="true">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center mr-3">
+                                        <span class="text-xs font-medium text-primary-600">AJ</span>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-neutral-900" data-bind="member.name">Alex Johnson</p>
+                                        <p class="text-xs text-neutral-500" data-bind="member.role">Senior Developer</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-green-100 text-green-800">
+                                        <div class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></div>
+                                        Office
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between p-3 bg-neutral-50 rounded-lg" data-mock="true">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 bg-secondary-100 rounded-full flex items-center justify-center mr-3">
+                                        <span class="text-xs font-medium text-secondary-600">MR</span>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-neutral-900" data-bind="member.name">Maria Rodriguez</p>
+                                        <p class="text-xs text-neutral-500" data-bind="member.role">UX Designer</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-800">
+                                        <div class="w-1.5 h-1.5 bg-blue-500 rounded-full mr-1"></div>
+                                        WFH
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between p-3 bg-neutral-50 rounded-lg" data-mock="true">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 bg-accent-100 rounded-full flex items-center justify-center mr-3">
+                                        <span class="text-xs font-medium text-accent-600">DL</span>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-neutral-900" data-bind="member.name">David Lee</p>
+                                        <p class="text-xs text-neutral-500" data-bind="member.role">Product Manager</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-yellow-100 text-yellow-800">
+                                        <div class="w-1.5 h-1.5 bg-yellow-500 rounded-full mr-1"></div>
+                                        Hybrid
+                                    </span>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+
+                            <button class="w-full text-center text-sm text-primary-600 hover:text-primary-700 py-2">
+                                View all team members →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WFH Requests Management -->
+                <div class="mt-8">
+                    <div class="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-neutral-900">Pending WFH Requests</h3>
+                            <button class="text-sm text-primary-600 hover:text-primary-700">View all →</button>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <!-- @MAP: pendingRequests.map(request => ( -->
+                            <div class="flex items-center justify-between p-4 border border-neutral-200 rounded-xl" data-mock="true">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-neutral-100 rounded-full flex items-center justify-center mr-4">
+                                        <span class="text-sm font-medium text-neutral-600" data-bind="request.employee.initials">JS</span>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-neutral-900" data-bind="request.employee.name">Jennifer Smith</p>
+                                        <p class="text-sm text-neutral-500" data-bind="request.dates">Jan 25-27, 2024 • 3 days</p>
+                                        <p class="text-xs text-neutral-400" data-bind="request.reason">Doctor appointments</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <button class="px-4 py-2 bg-red-50 text-red-600 text-sm font-medium rounded-lg hover:bg-red-100 transition-colors"
+                                            data-event="click:handleRejectRequest" data-implementation="Should show confirmation dialog">
+                                        Deny
+                                    </button>
+                                    <button class="px-4 py-2 bg-primary-500 text-white text-sm font-medium rounded-lg hover:bg-primary-600 transition-colors"
+                                            data-event="click:handleApproveRequest" data-implementation="Should approve request and update database">
+                                        Approve
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ManagerDashboard -->
+
+    <!-- @COMPONENT: HRDashboard -->
+    <div id="hrDashboard" class="min-h-screen bg-gray-50 hidden">
+        <!-- Top Navigation -->
+        <nav class="bg-white border-b border-neutral-200 px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-secondary-500 rounded-lg flex items-center justify-center mr-3">
+                        <i data-lucide="user-check" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <h1 class="text-xl font-semibold text-neutral-900">HR Dashboard</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Profile -->
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 bg-secondary-100 rounded-full flex items-center justify-center mr-2">
+                            <i data-lucide="user" class="w-5 h-5 text-secondary-600"></i>
+                        </div>
+                        <span class="text-sm font-medium text-neutral-700" data-bind="user.name">Mike Thompson</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="flex">
+            <!-- Sidebar -->
+            <aside class="w-64 bg-white border-r border-neutral-200 min-h-screen">
+                <nav class="p-4">
+                    <ul class="space-y-2">
+                        <li>
+                            <a href="#" class="flex items-center px-4 py-3 text-secondary-700 bg-secondary-50 rounded-xl font-medium">
+                                <i data-lucide="layout-dashboard" class="w-5 h-5 mr-3"></i>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center px-4 py-3 text-neutral-600 hover:text-secondary-700 hover:bg-secondary-50 rounded-xl transition-all">
+                                <i data-lucide="users" class="w-5 h-5 mr-3"></i>
+                                Employee Management
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center px-4 py-3 text-neutral-600 hover:text-secondary-700 hover:bg-secondary-50 rounded-xl transition-all">
+                                <i data-lucide="file-text" class="w-5 h-5 mr-3"></i>
+                                Policy Management
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center px-4 py-3 text-neutral-600 hover:text-secondary-700 hover:bg-secondary-50 rounded-xl transition-all">
+                                <i data-lucide="calendar-check" class="w-5 h-5 mr-3"></i>
+                                Attendance Tracking
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center px-4 py-3 text-neutral-600 hover:text-secondary-700 hover:bg-secondary-50 rounded-xl transition-all">
+                                <i data-lucide="bar-chart-3" class="w-5 h-5 mr-3"></i>
+                                Analytics & Reports
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="flex-1 p-6">
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-neutral-200">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-secondary-100 rounded-xl flex items-center justify-center">
+                                <i data-lucide="users" class="w-6 h-6 text-secondary-600"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-2xl font-bold text-neutral-900" data-bind="stats.totalEmployees">156</p>
+                                <p class="text-sm text-neutral-500">Total Employees</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-neutral-200">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                                <i data-lucide="check-circle" class="w-6 h-6 text-green-600"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-2xl font-bold text-neutral-900" data-bind="stats.activeEmployees">142</p>
+                                <p class="text-sm text-neutral-500">Active Today</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-neutral-200">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                                <i data-lucide="home" class="w-6 h-6 text-blue-600"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-2xl font-bold text-neutral-900" data-bind="stats.wfhEmployees">68</p>
+                                <p class="text-sm text-neutral-500">Working from Home</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-neutral-200">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center">
+                                <i data-lucide="calendar-x" class="w-6 h-6 text-yellow-600"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-2xl font-bold text-neutral-900" data-bind="stats.onLeave">14</p>
+                                <p class="text-sm text-neutral-500">On Leave</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Policy Compliance -->
+                    <div class="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+                        <h3 class="text-lg font-semibold text-neutral-900 mb-6">Policy Compliance Overview</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 bg-green-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <i data-lucide="shield-check" class="w-5 h-5 text-green-600 mr-3"></i>
+                                    <div>
+                                        <p class="font-medium text-neutral-900">WFH Policy Compliance</p>
+                                        <p class="text-sm text-neutral-500">Monthly WFH limits adherence</p>
+                                    </div>
+                                </div>
+                                <span class="text-lg font-bold text-green-600">94%</span>
+                            </div>
+
+                            <div class="flex items-center justify-between p-4 bg-yellow-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <i data-lucide="clock" class="w-5 h-5 text-yellow-600 mr-3"></i>
+                                    <div>
+                                        <p class="font-medium text-neutral-900">Attendance Policy</p>
+                                        <p class="text-sm text-neutral-500">On-time attendance tracking</p>
+                                    </div>
+                                </div>
+                                <span class="text-lg font-bold text-yellow-600">87%</span>
+                            </div>
+
+                            <div class="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <i data-lucide="calendar" class="w-5 h-5 text-blue-600 mr-3"></i>
+                                    <div>
+                                        <p class="font-medium text-neutral-900">Leave Policy</p>
+                                        <p class="text-sm text-neutral-500">Proper leave request procedures</p>
+                                    </div>
+                                </div>
+                                <span class="text-lg font-bold text-blue-600">98%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activities -->
+                    <div class="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+                        <h3 class="text-lg font-semibold text-neutral-900 mb-6">Recent HR Activities</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start p-3 hover:bg-neutral-50 rounded-lg transition-colors" data-mock="true">
+                                <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mr-3 mt-0.5">
+                                    <i data-lucide="user-plus" class="w-4 h-4 text-green-600"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-neutral-900">New Employee Onboarded</p>
+                                    <p class="text-xs text-neutral-500 truncate">Anna Wilson joined Marketing team</p>
+                                    <p class="text-xs text-neutral-400 mt-1">2 hours ago</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start p-3 hover:bg-neutral-50 rounded-lg transition-colors" data-mock="true">
+                                <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3 mt-0.5">
+                                    <i data-lucide="file-text" class="w-4 h-4 text-blue-600"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-neutral-900">Policy Updated</p>
+                                    <p class="text-xs text-neutral-500 truncate">WFH policy revised - effective Feb 1</p>
+                                    <p class="text-xs text-neutral-400 mt-1">5 hours ago</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start p-3 hover:bg-neutral-50 rounded-lg transition-colors" data-mock="true">
+                                <div class="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center mr-3 mt-0.5">
+                                    <i data-lucide="alert-circle" class="w-4 h-4 text-yellow-600"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-neutral-900">Compliance Alert</p>
+                                    <p class="text-xs text-neutral-500 truncate">3 employees exceeded WFH limits</p>
+                                    <p class="text-xs text-neutral-400 mt-1">1 day ago</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: HRDashboard -->
+
+    <!-- @COMPONENT: WorkerDashboard -->
+    <div id="workerDashboard" class="min-h-screen bg-gray-50 hidden">
+        <!-- Top Navigation -->
+        <nav class="bg-white border-b border-neutral-200 px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-accent-500 rounded-lg flex items-center justify-center mr-3">
+                        <i data-lucide="user" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <h1 class="text-xl font-semibold text-neutral-900">My Workspace</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- AI Recommendations -->
+                    <div class="relative">
+                        <button class="flex items-center px-3 py-2 text-sm bg-secondary-50 text-secondary-700 rounded-lg hover:bg-secondary-100 transition-colors">
+                            <i data-lucide="brain" class="w-4 h-4 mr-2"></i>
+                            AI Suggestions
+                        </button>
+                    </div>
+                    <!-- Profile -->
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 bg-accent-100 rounded-full flex items-center justify-center mr-2">
+                            <i data-lucide="user" class="w-5 h-5 text-accent-600"></i>
+                        </div>
+                        <span class="text-sm font-medium text-neutral-700" data-bind="user.name">Emily Chen</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="flex">
+            <!-- Sidebar -->
+            <aside class="w-64 bg-white border-r border-neutral-200 min-h-screen">
+                <nav class="p-4">
+                    <ul class="space-y-2">
+                        <li>
+                            <a href="#" class="flex items-center px-4 py-3 text-accent-700 bg-accent-50 rounded-xl font-medium">
+                                <i data-lucide="layout-dashboard" class="w-5 h-5 mr-3"></i>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center px-4 py-3 text-neutral-600 hover:text-accent-700 hover:bg-accent-50 rounded-xl transition-all">
+                                <i data-lucide="calendar" class="w-5 h-5 mr-3"></i>
+                                My Schedule
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center px-4 py-3 text-neutral-600 hover:text-accent-700 hover:bg-accent-50 rounded-xl transition-all">
+                                <i data-lucide="home" class="w-5 h-5 mr-3"></i>
+                                WFH Requests
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center px-4 py-3 text-neutral-600 hover:text-accent-700 hover:bg-accent-50 rounded-xl transition-all">
+                                <i data-lucide="bar-chart-3" class="w-5 h-5 mr-3"></i>
+                                My Analytics
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center px-4 py-3 text-neutral-600 hover:text-accent-700 hover:bg-accent-50 rounded-xl transition-all">
+                                <i data-lucide="settings" class="w-5 h-5 mr-3"></i>
+                                Preferences
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="flex-1 p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- AI Recommendations -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <!-- Today's AI Recommendations -->
+                        <div class="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-lg font-semibold text-neutral-900 flex items-center">
+                                    <i data-lucide="brain" class="w-5 h-5 text-secondary-500 mr-2"></i>
+                                    Today's Smart Recommendations
+                                </h3>
+                                <!-- Current weather display -->
+                                <div class="flex items-center text-sm text-neutral-600">
+                                    <i data-lucide="sun" class="w-4 h-4 mr-1"></i>
+                                    <span>22°C, Clear</span>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <!-- Weather-based recommendation -->
+                                <div class="p-4 bg-green-50 rounded-xl border border-green-200">
+                                    <div class="flex items-start">
+                                        <div class="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center mr-4">
+                                            <i data-lucide="sun" class="w-5 h-5 text-white"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h4 class="font-medium text-neutral-900 mb-1">Perfect Office Day!</h4>
+                                            <p class="text-sm text-neutral-600 mb-3">Beautiful weather and light traffic. Great day for office collaboration.</p>
+                                            <div class="flex items-center justify-between">
+                                                <div class="flex items-center text-xs text-green-600">
+                                                    <i data-lucide="users" class="w-4 h-4 mr-1"></i>
+                                                    <span>8 team members in office today</span>
+                                                </div>
+                                                <button class="text-sm text-green-600 hover:text-green-700 font-medium">
+                                                    Book office desk →
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Productivity pattern -->
+                                <div class="p-4 bg-blue-50 rounded-xl border border-blue-200">
+                                    <div class="flex items-start">
+                                        <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center mr-4">
+                                            <i data-lucide="trending-up" class="w-5 h-5 text-white"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h4 class="font-medium text-neutral-900 mb-1">Peak Productivity Hours</h4>
+                                            <p class="text-sm text-neutral-600 mb-3">Your data shows highest focus between 9-11 AM. Consider scheduling important tasks then.</p>
+                                            <div class="flex items-center text-xs text-blue-600">
+                                                <i data-lucide="clock" class="w-4 h-4 mr-1"></i>
+                                                <span>Based on your last 30 days</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Schedule Overview -->
+                        <div class="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-lg font-semibold text-neutral-900">This Week's Schedule</h3>
+                                <button class="text-sm text-accent-600 hover:text-accent-700">View full calendar →</button>
+                            </div>
+                            
+                            <div class="grid grid-cols-7 gap-2 mb-4">
+                                <div class="text-center text-xs font-medium text-neutral-500 py-2">Mon</div>
+                                <div class="text-center text-xs font-medium text-neutral-500 py-2">Tue</div>
+                                <div class="text-center text-xs font-medium text-neutral-500 py-2">Wed</div>
+                                <div class="text-center text-xs font-medium text-neutral-500 py-2">Thu</div>
+                                <div class="text-center text-xs font-medium text-neutral-500 py-2">Fri</div>
+                                <div class="text-center text-xs font-medium text-neutral-500 py-2">Sat</div>
+                                <div class="text-center text-xs font-medium text-neutral-500 py-2">Sun</div>
+                            </div>
+                            
+                            <div class="grid grid-cols-7 gap-2" data-mock="true">
+                                <!-- Week days with work status -->
+                                <div class="aspect-square bg-green-100 border border-green-300 rounded-lg flex items-center justify-center relative">
+                                    <span class="text-sm font-medium text-green-800">22</span>
+                                    <div class="absolute bottom-1 left-1 w-2 h-2 bg-green-500 rounded-full"></div>
+                                </div>
+                                <div class="aspect-square bg-blue-100 border border-blue-300 rounded-lg flex items-center justify-center relative">
+                                    <span class="text-sm font-medium text-blue-800">23</span>
+                                    <div class="absolute bottom-1 left-1 w-2 h-2 bg-blue-500 rounded-full"></div>
+                                </div>
+                                <div class="aspect-square bg-green-100 border border-green-300 rounded-lg flex items-center justify-center relative">
+                                    <span class="text-sm font-medium text-green-800">24</span>
+                                    <div class="absolute bottom-1 left-1 w-2 h-2 bg-green-500 rounded-full"></div>
+                                </div>
+                                <div class="aspect-square bg-primary-100 border-2 border-primary-500 rounded-lg flex items-center justify-center relative">
+                                    <span class="text-sm font-bold text-primary-800">25</span>
+                                    <div class="absolute bottom-1 left-1 w-2 h-2 bg-primary-500 rounded-full"></div>
+                                </div>
+                                <div class="aspect-square bg-blue-100 border border-blue-300 rounded-lg flex items-center justify-center relative">
+                                    <span class="text-sm font-medium text-blue-800">26</span>
+                                    <div class="absolute bottom-1 left-1 w-2 h-2 bg-blue-500 rounded-full"></div>
+                                </div>
+                                <div class="aspect-square bg-neutral-100 rounded-lg flex items-center justify-center">
+                                    <span class="text-sm text-neutral-400">27</span>
+                                </div>
+                                <div class="aspect-square bg-neutral-100 rounded-lg flex items-center justify-center">
+                                    <span class="text-sm text-neutral-400">28</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Legend -->
+                            <div class="flex items-center space-x-4 mt-4 text-xs">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+                                    <span class="text-neutral-600">Office</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
+                                    <span class="text-neutral-600">WFH</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-primary-500 rounded-full mr-2"></div>
+                                    <span class="text-neutral-600">Today</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Sidebar -->
+                    <div class="space-y-6">
+                        <!-- Quick Actions -->
+                        <div class="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+                            <h3 class="text-lg font-semibold text-neutral-900 mb-6">Quick Actions</h3>
+                            <div class="space-y-3">
+                                <button class="w-full flex items-center p-3 text-left bg-accent-50 hover:bg-accent-100 rounded-xl transition-colors"
+                                        data-event="click:handleWFHRequest">
+                                    <div class="w-10 h-10 bg-accent-500 rounded-lg flex items-center justify-center mr-3">
+                                        <i data-lucide="home" class="w-5 h-5 text-white"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-neutral-900">Request WFH</p>
+                                        <p class="text-xs text-neutral-500">Submit work from home request</p>
+                                    </div>
+                                </button>
+
+                                <button class="w-full flex items-center p-3 text-left bg-primary-50 hover:bg-primary-100 rounded-xl transition-colors"
+                                        data-event="click:handleOfficeBooking">
+                                    <div class="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center mr-3">
+                                        <i data-lucide="map-pin" class="w-5 h-5 text-white"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-neutral-900">Book Office Desk</p>
+                                        <p class="text-xs text-neutral-500">Reserve your workspace</p>
+                                    </div>
+                                </button>
+
+                                <button class="w-full flex items-center p-3 text-left bg-secondary-50 hover:bg-secondary-100 rounded-xl transition-colors"
+                                        data-event="click:handleLeaveRequest">
+                                    <div class="w-10 h-10 bg-secondary-500 rounded-lg flex items-center justify-center mr-3">
+                                        <i data-lucide="calendar-x" class="w-5 h-5 text-white"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-neutral-900">Request Leave</p>
+                                        <p class="text-xs text-neutral-500">Submit time off request</p>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Personal Stats -->
+                        <div class="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+                            <h3 class="text-lg font-semibold text-neutral-900 mb-6">Personal Stats</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm text-neutral-600">WFH Days Used</p>
+                                        <p class="text-xs text-neutral-400">This month</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-2xl font-bold text-accent-600" data-bind="stats.wfhUsed">6</p>
+                                        <p class="text-xs text-neutral-400">/ 10 allowed</p>
+                                    </div>
+                                </div>
+
+                                <div class="w-full bg-neutral-200 rounded-full h-2">
+                                    <div class="bg-accent-500 h-2 rounded-full" style="width: 60%"></div>
+                                </div>
+
+                                <div class="flex items-center justify-between pt-2">
+                                    <div>
+                                        <p class="text-sm text-neutral-600">Productivity Score</p>
+                                        <p class="text-xs text-neutral-400">Last 30 days</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-2xl font-bold text-secondary-600" data-bind="stats.productivity">92%</p>
+                                        <p class="text-xs text-green-600">+5% from last month</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Upcoming Events -->
+                        <div class="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+                            <h3 class="text-lg font-semibold text-neutral-900 mb-6">Upcoming</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center p-3 bg-blue-50 rounded-lg" data-mock="true">
+                                    <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center mr-3">
+                                        <i data-lucide="video" class="w-4 h-4 text-white"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm font-medium text-neutral-900 truncate">Team Standup</p>
+                                        <p class="text-xs text-neutral-500">in 15 minutes</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center p-3 bg-yellow-50 rounded-lg" data-mock="true">
+                                    <div class="w-8 h-8 bg-yellow-500 rounded-lg flex items-center justify-center mr-3">
+                                        <i data-lucide="users" class="w-4 h-4 text-white"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm font-medium text-neutral-900 truncate">Project Review</p>
+                                        <p class="text-xs text-neutral-500">Tomorrow, 2:00 PM</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: WorkerDashboard -->
+
+    <!-- @COMPONENT: SetupInstructions -->
+    <div id="setupInstructions" class="min-h-screen bg-gray-50 p-6 hidden">
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-xl shadow-sm border border-neutral-200 p-8">
+                <div class="flex items-center mb-8">
+                    <div class="w-12 h-12 bg-primary-500 rounded-xl flex items-center justify-center mr-4">
+                        <i data-lucide="code" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-neutral-900">MERN Stack Setup Instructions</h1>
+                        <p class="text-neutral-600">Complete guide to run HybridWork Pro locally</p>
+                    </div>
+                </div>
+
+                <!-- Prerequisites -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-semibold text-neutral-900 mb-4">Prerequisites</h2>
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
+                        <div class="flex items-center mb-2">
+                            <i data-lucide="alert-circle" class="w-5 h-5 text-yellow-600 mr-2"></i>
+                            <span class="font-medium text-yellow-800">Required Software</span>
+                        </div>
+                        <ul class="list-disc list-inside text-sm text-yellow-700 space-y-1">
+                            <li>Node.js (v18.0.0 or higher)</li>
+                            <li>MongoDB (v6.0 or higher) or MongoDB Atlas account</li>
+                            <li>Git</li>
+                            <li>VS Code (recommended)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Setup Steps -->
+                <div class="space-y-8">
+                    <!-- Step 1: Clone Repository -->
+                    <div>
+                        <div class="flex items-center mb-4">
+                            <div class="w-8 h-8 bg-primary-500 text-white rounded-full flex items-center justify-center mr-3 text-sm font-bold">1</div>
+                            <h3 class="text-lg font-semibold text-neutral-900">Clone Repository & Setup</h3>
+                        </div>
+                        <div class="bg-neutral-900 rounded-lg p-4 text-green-400 font-mono text-sm">
+                            <div class="mb-2"># Clone the repository</div>
+                            <div class="mb-2">git clone &lt;your-repository-url&gt;</div>
+                            <div class="mb-2">cd hybridwork-pro</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Backend Setup -->
+                    <div>
+                        <div class="flex items-center mb-4">
+                            <div class="w-8 h-8 bg-primary-500 text-white rounded-full flex items-center justify-center mr-3 text-sm font-bold">2</div>
+                            <h3 class="text-lg font-semibold text-neutral-900">Backend Setup (Server)</h3>
+                        </div>
+                        <div class="bg-neutral-900 rounded-lg p-4 text-green-400 font-mono text-sm mb-4">
+                            <div class="mb-2"># Navigate to server directory</div>
+                            <div class="mb-2">cd server</div>
+                            <div class="mb-2"># Install dependencies</div>
+                            <div class="mb-2">npm install</div>
+                            <div class="mb-2"># Copy environment file</div>
+                            <div class="mb-2">cp .env.example .env</div>
+                        </div>
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <h4 class="font-medium text-blue-900 mb-2">Configure .env file:</h4>
+                            <div class="bg-white border rounded p-3 font-mono text-sm">
+                                <div>MONGODB_URI=mongodb://localhost:27017/hybridwork</div>
+                                <div>JWT_SECRET=your-super-secret-jwt-key-here</div>
+                                <div>PORT=5000</div>
+                                <div>CLIENT_URL=http://localhost:5173</div>
+                                <div>EMAIL_USER=your-email@gmail.com</div>
+                                <div>EMAIL_PASS=your-app-password</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Frontend Setup -->
+                    <div>
+                        <div class="flex items-center mb-4">
+                            <div class="w-8 h-8 bg-primary-500 text-white rounded-full flex items-center justify-center mr-3 text-sm font-bold">3</div>
+                            <h3 class="text-lg font-semibold text-neutral-900">Frontend Setup (Client)</h3>
+                        </div>
+                        <div class="bg-neutral-900 rounded-lg p-4 text-green-400 font-mono text-sm">
+                            <div class="mb-2"># Navigate to client directory</div>
+                            <div class="mb-2">cd ../client</div>
+                            <div class="mb-2"># Install dependencies</div>
+                            <div class="mb-2">npm install</div>
+                            <div class="mb-2"># Remove lovable-specific dependencies</div>
+                            <div class="mb-2">npm uninstall lovable-tagger</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Database Setup -->
+                    <div>
+                        <div class="flex items-center mb-4">
+                            <div class="w-8 h-8 bg-primary-500 text-white rounded-full flex items-center justify-center mr-3 text-sm font-bold">4</div>
+                            <h3 class="text-lg font-semibold text-neutral-900">Database Setup</h3>
+                        </div>
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                            <h4 class="font-medium text-green-900 mb-2">Option A: Local MongoDB</h4>
+                            <div class="bg-neutral-900 rounded-lg p-3 text-green-400 font-mono text-sm mb-3">
+                                <div class="mb-2"># Start MongoDB service</div>
+                                <div>mongod</div>
+                            </div>
+                            <h4 class="font-medium text-green-900 mb-2">Option B: MongoDB Atlas (Recommended)</h4>
+                            <ul class="text-sm text-green-700 list-disc list-inside space-y-1">
+                                <li>Create account at <a href="https://cloud.mongodb.com" class="underline">cloud.mongodb.com</a></li>
+                                <li>Create new cluster (free tier available)</li>
+                                <li>Get connection string and update MONGODB_URI in .env</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Running the Application -->
+                    <div>
+                        <div class="flex items-center mb-4">
+                            <div class="w-8 h-8 bg-primary-500 text-white rounded-full flex items-center justify-center mr-3 text-sm font-bold">5</div>
+                            <h3 class="text-lg font-semibold text-neutral-900">Running the Application</h3>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                <h4 class="font-medium text-blue-900 mb-2">Backend Server</h4>
+                                <div class="bg-neutral-900 rounded p-3 text-green-400 font-mono text-sm">
+                                    <div class="mb-2">cd server</div>
+                                    <div>npm run dev</div>
+                                </div>
+                                <p class="text-xs text-blue-700 mt-2">Server runs on http://localhost:5000</p>
+                            </div>
+                            <div class="bg-secondary-50 border border-secondary-200 rounded-lg p-4">
+                                <h4 class="font-medium text-secondary-900 mb-2">Frontend Client</h4>
+                                <div class="bg-neutral-900 rounded p-3 text-green-400 font-mono text-sm">
+                                    <div class="mb-2">cd client</div>
+                                    <div>npm run dev</div>
+                                </div>
+                                <p class="text-xs text-secondary-700 mt-2">Client runs on http://localhost:5173</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 6: VS Code Setup -->
+                    <div>
+                        <div class="flex items-center mb-4">
+                            <div class="w-8 h-8 bg-primary-500 text-white rounded-full flex items-center justify-center mr-3 text-sm font-bold">6</div>
+                            <h3 class="text-lg font-semibold text-neutral-900">VS Code Recommended Extensions</h3>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-medium text-neutral-900 mb-2">Essential Extensions:</h4>
+                                <ul class="text-sm text-neutral-600 space-y-1">
+                                    <li>• ES7+ React/Redux/React-Native snippets</li>
+                                    <li>• Tailwind CSS IntelliSense</li>
+                                    <li>• MongoDB for VS Code</li>
+                                    <li>• REST Client</li>
+                                    <li>• GitLens</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-neutral-900 mb-2">Optional but helpful:</h4>
+                                <ul class="text-sm text-neutral-600 space-y-1">
+                                    <li>• Auto Rename Tag</li>
+                                    <li>• Bracket Pair Colorizer</li>
+                                    <li>• ESLint</li>
+                                    <li>• Prettier</li>
+                                    <li>• Thunder Client</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Troubleshooting -->
+                <div class="mt-8 bg-red-50 border border-red-200 rounded-lg p-6">
+                    <h3 class="text-lg font-semibold text-red-900 mb-4">Common Issues & Solutions</h3>
+                    <div class="space-y-3 text-sm">
+                        <div>
+                            <strong class="text-red-800">CORS Error:</strong>
+                            <span class="text-red-700"> Ensure CLIENT_URL in server .env matches your frontend URL</span>
+                        </div>
+                        <div>
+                            <strong class="text-red-800">MongoDB Connection Failed:</strong>
+                            <span class="text-red-700"> Check MongoDB service is running or Atlas connection string is correct</span>
+                        </div>
+                        <div>
+                            <strong class="text-red-800">Port Already in Use:</strong>
+                            <span class="text-red-700"> Kill existing process: <code>lsof -ti:5000 | xargs kill -9</code></span>
+                        </div>
+                        <div>
+                            <strong class="text-red-800">Dependencies Issues:</strong>
+                            <span class="text-red-700"> Delete node_modules and package-lock.json, then npm install</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Success Message -->
+                <div class="mt-8 bg-green-50 border border-green-200 rounded-lg p-6 text-center">
+                    <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="check" class="w-8 h-8 text-white"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-green-900 mb-2">You're All Set!</h3>
+                    <p class="text-green-700">Your HybridWork Pro MERN application should now be running successfully.</p>
+                    <p class="text-sm text-green-600 mt-2">Access the app at <strong>http://localhost:5173</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: SetupInstructions -->
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        
+        // Initialize lucide icons
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+
+        // Navigation demo functionality (IIFE to avoid global scope pollution)
+        (function() {
+            // Demo: Show different dashboards based on role selection
+            const loginForm = document.querySelector('#loginPage form');
+            const loginPage = document.getElementById('loginPage');
+            const managerDashboard = document.getElementById('managerDashboard');
+            const hrDashboard = document.getElementById('hrDashboard');
+            const workerDashboard = document.getElementById('workerDashboard');
+            const setupInstructions = document.getElementById('setupInstructions');
+
+            function showDashboard(role) {
+                // Hide all sections
+                [loginPage, managerDashboard, hrDashboard, workerDashboard, setupInstructions].forEach(el => {
+                    if (el) el.classList.add('hidden');
+                });
+
+                // Show appropriate dashboard
+                switch(role) {
+                    case 'manager':
+                        if (managerDashboard) managerDashboard.classList.remove('hidden');
+                        break;
+                    case 'hr':
+                        if (hrDashboard) hrDashboard.classList.remove('hidden');
+                        break;
+                    case 'worker':
+                        if (workerDashboard) workerDashboard.classList.remove('hidden');
+                        break;
+                    default:
+                        if (loginPage) loginPage.classList.remove('hidden');
+                }
+
+                // Reinitialize icons for the new view
+                if (typeof lucide !== 'undefined') {
+                    setTimeout(() => lucide.createIcons(), 100);
+                }
+            }
+
+            // Handle form submission
+            if (loginForm) {
+                loginForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const selectedRole = document.querySelector('input[name="role"]:checked');
+                    if (selectedRole) {
+                        showDashboard(selectedRole.value);
+                    } else {
+                        alert('Please select a role');
+                    }
+                });
+            }
+
+            // Keyboard shortcuts for demo navigation
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey || e.metaKey) {
+                    switch(e.key) {
+                        case '1':
+                            e.preventDefault();
+                            showDashboard('manager');
+                            break;
+                        case '2':
+                            e.preventDefault();
+                            showDashboard('hr');
+                            break;
+                        case '3':
+                            e.preventDefault();
+                            showDashboard('worker');
+                            break;
+                        case '0':
+                            e.preventDefault();
+                            showDashboard(null);
+                            break;
+                        case 'i':
+                            e.preventDefault();
+                            if (setupInstructions) {
+                                setupInstructions.classList.remove('hidden');
+                                [loginPage, managerDashboard, hrDashboard, workerDashboard].forEach(el => {
+                                    if (el) el.classList.add('hidden');
+                                });
+                            }
+                            break;
+                    }
+                }
+            });
+
+            // Demo notification for keyboard shortcuts
+            const showShortcutsNotification = () => {
+                const notification = document.createElement('div');
+                notification.className = 'fixed bottom-4 right-4 bg-neutral-800 text-white px-4 py-3 rounded-lg shadow-lg text-sm z-50';
+                notification.innerHTML = `
+                    <div class="mb-2 font-semibold">Demo Shortcuts:</div>
+                    <div>Ctrl+1: Manager Dashboard</div>
+                    <div>Ctrl+2: HR Dashboard</div>
+                    <div>Ctrl+3: Worker Dashboard</div>
+                    <div>Ctrl+0: Back to Login</div>
+                    <div>Ctrl+I: Setup Instructions</div>
+                `;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    notification.style.transform = 'translateY(10px)';
+                    setTimeout(() => notification.remove(), 300);
+                }, 5000);
+            };
+
+            // Show shortcuts notification after page load
+            setTimeout(showShortcutsNotification, 2000);
+        })();
+    </script>
+</body>
+</html>

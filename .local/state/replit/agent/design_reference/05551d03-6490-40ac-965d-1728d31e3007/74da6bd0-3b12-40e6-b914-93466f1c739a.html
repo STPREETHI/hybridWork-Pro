@@ -1,0 +1,734 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HybridWork Pro - Hybrid Work Planner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'ui-sans-serif', 'system-ui']
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a'
+                        },
+                        secondary: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            300: '#6ee7b7',
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b'
+                        },
+                        accent: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 font-sans">
+
+<!-- @COMPONENT: Navigation [Fixed sidebar navigation with user profile] -->
+<div class="flex min-h-screen">
+    <!-- Sidebar Navigation -->
+    <nav class="bg-white shadow-lg w-64 fixed h-full z-50 border-r border-slate-200">
+        <div class="p-6">
+            <!-- Logo -->
+            <div class="flex items-center space-x-3 mb-8">
+                <div class="w-10 h-10 bg-gradient-to-r from-primary-600 to-secondary-600 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-calendar-alt text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-800">HybridWork</h1>
+                    <p class="text-sm text-slate-500">Pro</p>
+                </div>
+            </div>
+
+            <!-- Navigation Items -->
+            <ul class="space-y-2">
+                <li>
+                    <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-primary-50 text-primary-700 font-medium">
+                        <i class="fas fa-home text-lg"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+                        <i class="fas fa-calendar text-lg"></i>
+                        <span>Schedule</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+                        <i class="fas fa-users text-lg"></i>
+                        <span>Team</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+                        <i class="fas fa-poll text-lg"></i>
+                        <span>Polls</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+                        <i class="fas fa-chart-line text-lg"></i>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+                        <i class="fas fa-heart text-lg"></i>
+                        <span>Motivation</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+                        <i class="fas fa-cloud-sun text-lg"></i>
+                        <span>Weather</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- User Profile -->
+            <div class="mt-auto pt-8 border-t border-slate-200">
+                <div class="flex items-center space-x-3 p-4 rounded-lg hover:bg-slate-100 cursor-pointer">
+                    <!-- Modern professional woman working remotely -->
+                    <img src="https://pixabay.com/get/gf24714e9033d2862a6c344a0c7655e96085fffea65b972e6b32a663c4e1121b3b3303c058e81802e49bfddaf24e7e40352240fbaa2a7820ad9265e863732a4ea_1280.jpg" 
+                         alt="User Profile" class="w-10 h-10 rounded-full object-cover">
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-slate-800" data-bind="user.name">Sarah Chen</p>
+                        <p class="text-xs text-slate-500" data-bind="user.role">Product Manager</p>
+                    </div>
+                    <i class="fas fa-chevron-right text-slate-400 text-sm"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- @END_COMPONENT: Navigation -->
+
+    <!-- Main Content -->
+    <main class="flex-1 ml-64 p-8">
+        <!-- Header -->
+        <header class="mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-slate-900">Good morning, Sarah!</h1>
+                    <p class="text-slate-600 mt-1">Here's your hybrid work overview for today</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Weather Widget -->
+                    <div class="flex items-center space-x-2 bg-white rounded-lg p-3 shadow-sm border border-slate-200">
+                        <i class="fas fa-sun text-yellow-500"></i>
+                        <span class="text-sm font-medium text-slate-700">22°C</span>
+                        <span class="text-xs text-slate-500">Sunny</span>
+                    </div>
+                    <!-- Notifications -->
+                    <button class="relative p-3 bg-white rounded-lg shadow-sm border border-slate-200 hover:bg-slate-50">
+                        <i class="fas fa-bell text-slate-600"></i>
+                        <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs text-white flex items-center justify-center">3</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Overview Cards -->
+        <!-- @COMPONENT: DashboardCards [Overview statistics and quick actions] -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600">This Week</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1">3 Office Days</p>
+                        <p class="text-sm text-secondary-600 mt-1">2 Remote Days</p>
+                    </div>
+                    <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-calendar-week text-primary-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600">Team Status</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1">8 Colleagues</p>
+                        <p class="text-sm text-secondary-600 mt-1">5 In Office Today</p>
+                    </div>
+                    <div class="w-12 h-12 bg-secondary-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-users text-secondary-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600">Active Polls</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1">2 Pending</p>
+                        <p class="text-sm text-accent-600 mt-1">Vote Required</p>
+                    </div>
+                    <div class="w-12 h-12 bg-accent-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-poll text-accent-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600">Productivity</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1">87%</p>
+                        <p class="text-sm text-secondary-600 mt-1">Above Average</p>
+                    </div>
+                    <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-chart-line text-green-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: DashboardCards -->
+
+        <!-- Main Dashboard Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Calendar and Schedule Section -->
+            <!-- @COMPONENT: WeeklySchedule [Interactive calendar showing work locations] -->
+            <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold text-slate-900">Weekly Schedule</h3>
+                    <div class="flex space-x-2">
+                        <button class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Add Schedule
+                        </button>
+                        <button class="px-4 py-2 bg-slate-100 text-slate-600 rounded-lg text-sm font-medium hover:bg-slate-200 transition-colors">
+                            <i class="fas fa-download mr-2"></i>Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Calendar Grid -->
+                <div class="grid grid-cols-7 gap-4 mb-4">
+                    <div class="text-center text-sm font-medium text-slate-600 p-2">Mon</div>
+                    <div class="text-center text-sm font-medium text-slate-600 p-2">Tue</div>
+                    <div class="text-center text-sm font-medium text-slate-600 p-2">Wed</div>
+                    <div class="text-center text-sm font-medium text-slate-600 p-2">Thu</div>
+                    <div class="text-center text-sm font-medium text-slate-600 p-2">Fri</div>
+                    <div class="text-center text-sm font-medium text-slate-600 p-2">Sat</div>
+                    <div class="text-center text-sm font-medium text-slate-600 p-2">Sun</div>
+                </div>
+
+                <div class="grid grid-cols-7 gap-4">
+                    <!-- Monday - Office -->
+                    <div class="bg-primary-50 border border-primary-200 rounded-lg p-4 cursor-pointer hover:bg-primary-100 transition-colors">
+                        <div class="text-lg font-semibold text-slate-900 mb-1">18</div>
+                        <div class="text-xs font-medium text-primary-700 mb-2">OFFICE</div>
+                        <div class="w-6 h-6 bg-primary-600 rounded-full flex items-center justify-center">
+                            <i class="fas fa-building text-white text-xs"></i>
+                        </div>
+                    </div>
+
+                    <!-- Tuesday - Remote -->
+                    <div class="bg-secondary-50 border border-secondary-200 rounded-lg p-4 cursor-pointer hover:bg-secondary-100 transition-colors">
+                        <div class="text-lg font-semibold text-slate-900 mb-1">19</div>
+                        <div class="text-xs font-medium text-secondary-700 mb-2">REMOTE</div>
+                        <div class="w-6 h-6 bg-secondary-600 rounded-full flex items-center justify-center">
+                            <i class="fas fa-home text-white text-xs"></i>
+                        </div>
+                    </div>
+
+                    <!-- Wednesday - Office -->
+                    <div class="bg-primary-50 border border-primary-200 rounded-lg p-4 cursor-pointer hover:bg-primary-100 transition-colors">
+                        <div class="text-lg font-semibold text-slate-900 mb-1">20</div>
+                        <div class="text-xs font-medium text-primary-700 mb-2">OFFICE</div>
+                        <div class="w-6 h-6 bg-primary-600 rounded-full flex items-center justify-center">
+                            <i class="fas fa-building text-white text-xs"></i>
+                        </div>
+                    </div>
+
+                    <!-- Thursday - Remote -->
+                    <div class="bg-secondary-50 border border-secondary-200 rounded-lg p-4 cursor-pointer hover:bg-secondary-100 transition-colors">
+                        <div class="text-lg font-semibold text-slate-900 mb-1">21</div>
+                        <div class="text-xs font-medium text-secondary-700 mb-2">REMOTE</div>
+                        <div class="w-6 h-6 bg-secondary-600 rounded-full flex items-center justify-center">
+                            <i class="fas fa-home text-white text-xs"></i>
+                        </div>
+                    </div>
+
+                    <!-- Friday - Office -->
+                    <div class="bg-primary-50 border border-primary-200 rounded-lg p-4 cursor-pointer hover:bg-primary-100 transition-colors">
+                        <div class="text-lg font-semibold text-slate-900 mb-1">22</div>
+                        <div class="text-xs font-medium text-primary-700 mb-2">OFFICE</div>
+                        <div class="w-6 h-6 bg-primary-600 rounded-full flex items-center justify-center">
+                            <i class="fas fa-building text-white text-xs"></i>
+                        </div>
+                    </div>
+
+                    <!-- Weekend -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                        <div class="text-lg font-semibold text-slate-500 mb-1">23</div>
+                        <div class="text-xs font-medium text-slate-400 mb-2">OFF</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                        <div class="text-lg font-semibold text-slate-500 mb-1">24</div>
+                        <div class="text-xs font-medium text-slate-400 mb-2">OFF</div>
+                    </div>
+                </div>
+
+                <!-- Schedule Legend -->
+                <div class="flex items-center justify-center space-x-6 mt-6 pt-4 border-t border-slate-200">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-4 h-4 bg-primary-600 rounded-full"></div>
+                        <span class="text-sm text-slate-600">Office Days</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-4 h-4 bg-secondary-600 rounded-full"></div>
+                        <span class="text-sm text-slate-600">Remote Days</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-4 h-4 bg-slate-400 rounded-full"></div>
+                        <span class="text-sm text-slate-600">Days Off</span>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: WeeklySchedule -->
+
+            <!-- Right Sidebar Content -->
+            <div class="space-y-8">
+                
+                <!-- Team Status -->
+                <!-- @COMPONENT: TeamStatus [Real-time team location status] -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-slate-900">Team Today</h3>
+                        <span class="text-sm text-slate-500">Live Status</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- @MAP: teamMembers.map(member => ( -->
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <!-- Professional Asian businessman in office -->
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=40&h=40" 
+                                     alt="Team Member" class="w-8 h-8 rounded-full object-cover">
+                                <div>
+                                    <p class="text-sm font-medium text-slate-900" data-bind="member.name">Alex Kim</p>
+                                    <p class="text-xs text-slate-500" data-bind="member.department">Engineering</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-2 h-2 bg-primary-600 rounded-full"></div>
+                                <span class="text-xs font-medium text-primary-700">Office</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <!-- Professional woman working in modern office -->
+                                <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=40&h=40" 
+                                     alt="Team Member" class="w-8 h-8 rounded-full object-cover">
+                                <div>
+                                    <p class="text-sm font-medium text-slate-900" data-bind="member.name">Emma Rodriguez</p>
+                                    <p class="text-xs text-slate-500" data-bind="member.department">Design</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-2 h-2 bg-secondary-600 rounded-full"></div>
+                                <span class="text-xs font-medium text-secondary-700">Remote</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <!-- Professional Black man in business attire -->
+                                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=40&h=40" 
+                                     alt="Team Member" class="w-8 h-8 rounded-full object-cover">
+                                <div>
+                                    <p class="text-sm font-medium text-slate-900" data-bind="member.name">Marcus Johnson</p>
+                                    <p class="text-xs text-slate-500" data-bind="member.department">Marketing</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-2 h-2 bg-primary-600 rounded-full"></div>
+                                <span class="text-xs font-medium text-primary-700">Office</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <!-- Professional woman with glasses working remotely -->
+                                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=40&h=40" 
+                                     alt="Team Member" class="w-8 h-8 rounded-full object-cover">
+                                <div>
+                                    <p class="text-sm font-medium text-slate-900" data-bind="member.name">Lisa Thompson</p>
+                                    <p class="text-xs text-slate-500" data-bind="member.department">Sales</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-2 h-2 bg-secondary-600 rounded-full"></div>
+                                <span class="text-xs font-medium text-secondary-700">Remote</span>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+
+                    <button class="w-full mt-4 px-4 py-2 bg-slate-100 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-200 transition-colors">
+                        View All Team Members
+                    </button>
+                </div>
+                <!-- @END_COMPONENT: TeamStatus -->
+
+                <!-- Active Polls -->
+                <!-- @COMPONENT: ActivePolls [Interactive voting interface] -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-slate-900">Active Polls</h3>
+                        <button class="text-accent-600 text-sm font-medium hover:text-accent-700">Create Poll</button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="border border-slate-200 rounded-lg p-4">
+                            <h4 class="font-medium text-slate-900 mb-2">Best day for team meeting?</h4>
+                            <div class="space-y-2 mb-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-slate-600">Tuesday</span>
+                                    <span class="text-sm font-medium text-slate-900">60%</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div class="bg-primary-600 h-2 rounded-full" style="width: 60%"></div>
+                                </div>
+                            </div>
+                            <div class="space-y-2 mb-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-slate-600">Wednesday</span>
+                                    <span class="text-sm font-medium text-slate-900">40%</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div class="bg-secondary-600 h-2 rounded-full" style="width: 40%"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between text-xs text-slate-500">
+                                <span>5 votes</span>
+                                <span>Ends in 2 days</span>
+                            </div>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-lg p-4">
+                            <h4 class="font-medium text-slate-900 mb-2">Office lunch options?</h4>
+                            <div class="space-y-2 mb-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-slate-600">Italian</span>
+                                    <span class="text-sm font-medium text-slate-900">45%</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div class="bg-accent-600 h-2 rounded-full" style="width: 45%"></div>
+                                </div>
+                            </div>
+                            <div class="space-y-2 mb-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-slate-600">Asian</span>
+                                    <span class="text-sm font-medium text-slate-900">55%</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div class="bg-green-600 h-2 rounded-full" style="width: 55%"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between text-xs text-slate-500">
+                                <span>8 votes</span>
+                                <span>Ends today</span>
+                            </div>
+                            <button class="w-full mt-3 px-4 py-2 bg-accent-600 text-white rounded-lg text-sm font-medium hover:bg-accent-700 transition-colors">
+                                Vote Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: ActivePolls -->
+
+            </div>
+        </div>
+
+        <!-- Analytics and Motivation Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+            
+            <!-- Analytics Chart -->
+            <!-- @COMPONENT: ProductivityChart [Visual analytics for work patterns] -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold text-slate-900">Productivity Trends</h3>
+                    <select class="text-sm border border-slate-300 rounded-lg px-3 py-1 focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        <option>Last 7 days</option>
+                        <option>Last 30 days</option>
+                        <option>Last 3 months</option>
+                    </select>
+                </div>
+
+                <!-- Chart Placeholder -->
+                <div class="h-64 bg-gradient-to-br from-primary-50 to-secondary-50 rounded-lg flex items-center justify-center mb-4">
+                    <div class="text-center">
+                        <div class="inline-flex items-center space-x-4 mb-4">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-4 h-4 bg-primary-600 rounded-full"></div>
+                                <span class="text-sm text-slate-600">Office Days</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-4 h-4 bg-secondary-600 rounded-full"></div>
+                                <span class="text-sm text-slate-600">Remote Days</span>
+                            </div>
+                        </div>
+                        <p class="text-lg font-semibold text-slate-900">87% Average Productivity</p>
+                        <p class="text-sm text-slate-500">+12% from last week</p>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-3 gap-4 mt-4">
+                    <div class="text-center p-3 bg-slate-50 rounded-lg">
+                        <p class="text-lg font-bold text-primary-600">3.2hrs</p>
+                        <p class="text-xs text-slate-600">Avg Focus Time</p>
+                    </div>
+                    <div class="text-center p-3 bg-slate-50 rounded-lg">
+                        <p class="text-lg font-bold text-secondary-600">92%</p>
+                        <p class="text-xs text-slate-600">Task Completion</p>
+                    </div>
+                    <div class="text-center p-3 bg-slate-50 rounded-lg">
+                        <p class="text-lg font-bold text-accent-600">4.8/5</p>
+                        <p class="text-xs text-slate-600">Satisfaction</p>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: ProductivityChart -->
+
+            <!-- Motivation Board -->
+            <!-- @COMPONENT: MotivationFeed [Team motivation posts and achievements] -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold text-slate-900">Team Motivation</h3>
+                    <button class="px-4 py-2 bg-secondary-600 text-white rounded-lg text-sm font-medium hover:bg-secondary-700 transition-colors">
+                        <i class="fas fa-plus mr-2"></i>Post
+                    </button>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Achievement Post -->
+                    <div class="border border-green-200 rounded-lg p-4 bg-green-50">
+                        <div class="flex items-start space-x-3">
+                            <div class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center">
+                                <i class="fas fa-trophy text-white text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-medium text-slate-900 mb-1">Team Achievement!</h4>
+                                <p class="text-sm text-slate-600 mb-2">Our team completed all Sprint goals 2 days early. Great collaboration between office and remote workers!</p>
+                                <div class="flex items-center space-x-4 text-xs text-slate-500">
+                                    <span>2 hours ago</span>
+                                    <span>👏 12 reactions</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feedback Post -->
+                    <div class="border border-blue-200 rounded-lg p-4 bg-blue-50">
+                        <div class="flex items-start space-x-3">
+                            <div class="w-10 h-10 bg-primary-600 rounded-full flex items-center justify-center">
+                                <i class="fas fa-lightbulb text-white text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-medium text-slate-900 mb-1">Tips from Sarah</h4>
+                                <p class="text-sm text-slate-600 mb-2">Working from the office on Wednesdays has really improved my collaboration with the design team. Highly recommend!</p>
+                                <div class="flex items-center space-x-4 text-xs text-slate-500">
+                                    <span>1 day ago</span>
+                                    <span>❤️ 8 reactions</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Mood Check -->
+                    <div class="border border-slate-200 rounded-lg p-4">
+                        <h4 class="font-medium text-slate-900 mb-3">How are you feeling today?</h4>
+                        <div class="flex items-center justify-between">
+                            <button class="flex flex-col items-center p-2 rounded-lg hover:bg-slate-100 transition-colors">
+                                <div class="text-2xl mb-1">😊</div>
+                                <span class="text-xs text-slate-600">Great</span>
+                            </button>
+                            <button class="flex flex-col items-center p-2 rounded-lg hover:bg-slate-100 transition-colors">
+                                <div class="text-2xl mb-1">😐</div>
+                                <span class="text-xs text-slate-600">Okay</span>
+                            </button>
+                            <button class="flex flex-col items-center p-2 rounded-lg hover:bg-slate-100 transition-colors">
+                                <div class="text-2xl mb-1">😔</div>
+                                <span class="text-xs text-slate-600">Meh</span>
+                            </button>
+                            <button class="flex flex-col items-center p-2 rounded-lg hover:bg-slate-100 transition-colors">
+                                <div class="text-2xl mb-1">😓</div>
+                                <span class="text-xs text-slate-600">Tough</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: MotivationFeed -->
+        </div>
+
+        <!-- Quick Actions Bar -->
+        <div class="mt-8 bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h3 class="text-lg font-semibold text-slate-900 mb-4">Quick Actions</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <button class="flex items-center space-x-3 p-4 bg-primary-50 rounded-lg hover:bg-primary-100 transition-colors group">
+                    <i class="fas fa-calendar-plus text-primary-600 text-lg group-hover:scale-110 transition-transform"></i>
+                    <div class="text-left">
+                        <p class="font-medium text-slate-900">Schedule Meeting</p>
+                        <p class="text-xs text-slate-600">Book a room or video call</p>
+                    </div>
+                </button>
+                
+                <button class="flex items-center space-x-3 p-4 bg-secondary-50 rounded-lg hover:bg-secondary-100 transition-colors group">
+                    <i class="fas fa-exchange-alt text-secondary-600 text-lg group-hover:scale-110 transition-transform"></i>
+                    <div class="text-left">
+                        <p class="font-medium text-slate-900">Switch Location</p>
+                        <p class="text-xs text-slate-600">Change work location</p>
+                    </div>
+                </button>
+                
+                <button class="flex items-center space-x-3 p-4 bg-accent-50 rounded-lg hover:bg-accent-100 transition-colors group">
+                    <i class="fas fa-comments text-accent-600 text-lg group-hover:scale-110 transition-transform"></i>
+                    <div class="text-left">
+                        <p class="font-medium text-slate-900">Send Feedback</p>
+                        <p class="text-xs text-slate-600">Share your thoughts</p>
+                    </div>
+                </button>
+                
+                <button class="flex items-center space-x-3 p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-colors group">
+                    <i class="fas fa-download text-green-600 text-lg group-hover:scale-110 transition-transform"></i>
+                    <div class="text-left">
+                        <p class="font-medium text-slate-900">Export Data</p>
+                        <p class="text-xs text-slate-600">Download reports</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Mobile Menu Overlay (hidden by default) -->
+<div class="lg:hidden fixed inset-0 bg-black bg-opacity-50 z-40 hidden" id="mobile-overlay">
+    <div class="fixed inset-y-0 left-0 w-64 bg-white shadow-xl z-50 transform -translate-x-full transition-transform" id="mobile-menu">
+        <!-- Mobile navigation content would go here -->
+    </div>
+</div>
+
+<!-- Toast Notifications Container -->
+<div class="fixed bottom-4 right-4 z-50 space-y-2" id="toast-container">
+    <!-- Toast notifications will be dynamically added here -->
+</div>
+
+<script>
+(function() {
+    // Simple toast notification system
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        
+        const colors = {
+            info: 'bg-primary-600',
+            success: 'bg-secondary-600', 
+            warning: 'bg-yellow-500',
+            error: 'bg-red-500'
+        };
+        
+        toast.className = `${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 flex items-center space-x-2`;
+        toast.innerHTML = `
+            <i class="fas fa-info-circle"></i>
+            <span>${message}</span>
+        `;
+        
+        container.appendChild(toast);
+        
+        // Animate in
+        setTimeout(() => {
+            toast.classList.remove('translate-x-full');
+        }, 100);
+        
+        // Remove after 5 seconds
+        setTimeout(() => {
+            toast.classList.add('translate-x-full');
+            setTimeout(() => {
+                container.removeChild(toast);
+            }, 300);
+        }, 5000);
+    }
+
+    // Simulate real-time updates
+    setTimeout(() => {
+        showToast('Alex Kim just arrived at the office', 'info');
+    }, 3000);
+
+    setTimeout(() => {
+        showToast('New poll created: "Best day for team lunch?"', 'info');
+    }, 8000);
+
+    // Add click handlers for interactive elements
+    document.addEventListener('DOMContentLoaded', function() {
+        // Schedule day click handler
+        document.querySelectorAll('.grid.grid-cols-7.gap-4 > div[class*="cursor-pointer"]').forEach(day => {
+            day.addEventListener('click', function() {
+                // TODO: Implement schedule editing modal
+                console.log('Schedule day clicked');
+            });
+        });
+
+        // Poll vote buttons
+        document.querySelectorAll('button[data-event*="vote"]').forEach(button => {
+            button.addEventListener('click', function() {
+                // TODO: Implement poll voting functionality
+                console.log('Poll vote clicked');
+                showToast('Vote submitted successfully!', 'success');
+            });
+        });
+
+        // Quick action buttons  
+        document.querySelectorAll('button[class*="group"]').forEach(button => {
+            button.addEventListener('click', function() {
+                // TODO: Implement quick action functionality
+                console.log('Quick action clicked');
+            });
+        });
+    });
+})();
+</script>
+
+</body>
+</html>

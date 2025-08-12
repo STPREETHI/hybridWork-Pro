@@ -1,11 +1,15 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
+import "dotenv/config";
 import { setupVite, serveStatic, log } from "./vite";
+import { connectDatabase } from "./database";
+import { storage } from "./storage";
 
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// API logging middleware
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
@@ -24,11 +28,9 @@ app.use((req, res, next) => {
       if (capturedJsonResponse) {
         logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
       }
-
       if (logLine.length > 80) {
         logLine = logLine.slice(0, 79) + "…";
       }
-
       log(logLine);
     }
   });
@@ -36,20 +38,17 @@ app.use((req, res, next) => {
   next();
 });
 
-import { connectDatabase } from "./database";
-import { storage } from "./storage";
-
 (async () => {
   // Connect to MongoDB
   await connectDatabase();
-  
+
   // Initialize demo data
   try {
     await storage.initializeDemoData();
   } catch (error) {
-    console.log('Failed to initialize demo data, continuing without it...');
+    console.log("Failed to initialize demo data, continuing without it...");
   }
-  
+
   // Setup API routes before Vite middleware
   const server = await registerRoutes(app);
 
@@ -68,16 +67,15 @@ import { storage } from "./storage";
     serveStatic(app);
   }
 
-  // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
-  const port = parseInt(process.env.PORT || '5000', 10);
-  server.listen({
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  }, () => {
-    log(`serving on port ${port}`);
-  });
+  // Safe Windows-friendly port listener
+  const port = parseInt(process.env.PORT || "5000", 10);
+  server.listen(
+    {
+      port,
+      host: "127.0.0.1", // change to "0.0.0.0" if you need LAN access
+    },
+    () => {
+      log(`serving on port ${port}`);
+    }
+  );
 })();
